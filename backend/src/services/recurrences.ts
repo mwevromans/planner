@@ -16,7 +16,9 @@ export const recurrenceInput = z.object({
   time: hhmm.nullable().optional(),
   active: z.boolean().default(true),
 });
-export const recurrencePatch = recurrenceInput.omit({ profileId: true }).partial();
+// zod 4 vult .default() ook in na .partial(); zonder deze overschrijving zet een patch velden terug.
+export const recurrencePatch = recurrenceInput.omit({ profileId: true }).partial()
+  .extend({ points: z.number().int().min(0).max(1000).optional(), active: z.boolean().optional() });
 
 export function listRecurrences(db: Db, profileId?: number): Recurrence[] {
   const rows = profileId

@@ -11,7 +11,8 @@ export const profileInput = z.object({
   density: z.enum(['simple', 'normal']).default('normal'),
   tag: z.string().trim().toLowerCase().max(10).transform((v) => v || null).nullable().optional(),
 });
-export const profilePatch = profileInput.partial();
+// zod 4 vult .default() ook in na .partial(); zonder deze overschrijving zet een patch velden terug.
+export const profilePatch = profileInput.partial().extend({ density: z.enum(['simple', 'normal']).optional() });
 
 export function listProfiles(db: Db): Profile[] {
   return db.prepare('select * from profiles order by sort, id').all() as unknown as Profile[];
