@@ -21,7 +21,9 @@ export const cardInput = z.object({
 });
 export type CardInput = z.infer<typeof cardInput>;
 
-export const cardPatch = cardInput.omit({ profileId: true }).partial();
+// zod 4 vult .default() ook in na .partial(); zonder deze overschrijving zet een patch velden terug.
+export const cardPatch = cardInput.omit({ profileId: true }).partial()
+  .extend({ points: z.number().int().min(0).max(1000).optional(), notes: z.string().max(500).optional() });
 export type CardPatch = z.infer<typeof cardPatch>;
 
 export function getCard(db: Db, id: number): Card {

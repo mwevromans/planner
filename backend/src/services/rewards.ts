@@ -10,7 +10,8 @@ export const rewardInput = z.object({
   cost: z.number().int().min(1).max(100000),
   active: z.boolean().default(true),
 });
-export const rewardPatch = rewardInput.partial();
+// zod 4 vult .default() ook in na .partial(); zonder deze overschrijving zet een patch velden terug.
+export const rewardPatch = rewardInput.partial().extend({ active: z.boolean().optional() });
 
 export function listRewards(db: Db, onlyActive: boolean): Reward[] {
   const sql = onlyActive ? 'select * from rewards where active=1 order by cost, id' : 'select * from rewards order by active desc, cost, id';
