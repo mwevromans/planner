@@ -1,3 +1,6 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { openDb } from '../src/db.js';
 
@@ -27,9 +30,20 @@ test('openDb op bestaande database seedt niet opnieuw', () => {
   expect(n).toBe(6);
 });
 
+test('klusjes van voor de weekdagen gelden na de migratie elke dag', () => {
+  const { DatabaseSync } = process.getBuiltinModule('node:sqlite') as typeof import('node:sqlite');
+  const path = join(mkdtempSync(join(tmpdir(), 'planner-')), 'chores.db');
+  openDb(path).close();
+  const old = new DatabaseSync(path);
+  old.exec('drop table chore_days; alter table chores drop column weekdays');
+  old.close();
+  const rows = openDb(path).prepare('select weekdays from chores').all() as any[];
+  expect(rows.map((r) => r.weekdays)).toEqual(Array(5).fill('[1,2,3,4,5,6,7]'));
+});
+
 test('oude database zonder rol family wordt gemigreerd en krijgt een gezinsprofiel', () => {
   const { DatabaseSync } = process.getBuiltinModule('node:sqlite') as typeof import('node:sqlite');
-  const path = `/tmp/claude-0/-root-projects-planner/201337aa-e204-4430-b3eb-075f4a3dc6b5/scratchpad/migrate-${Date.now()}.db`;
+  const path = join(mkdtempSync(join(tmpdir(), 'planner-')), 'migrate.db');
   const old = new DatabaseSync(path);
   old.exec(`
     create table profiles(id integer primary key, name text not null, avatar text not null, color text not null,

@@ -4,18 +4,23 @@ import { api } from '../api';
 import { go } from '../App';
 import { CardView } from '../components/Card';
 import { CardPanel } from '../components/CardPanel';
+import { ChoreList } from '../components/ChoreList';
 import { Header } from '../components/Header';
 import { addDays, longDate, today, weekStart } from '../dates';
-import { DAY_PARTS, DAY_PART_LABEL, type Card, type Profile, type WeekView } from '../types';
+import { DAY_PARTS, DAY_PART_LABEL, type Card, type DayChore, type Profile, type WeekView } from '../types';
 
 export function DayZoom({ kidId, date }: { kidId: number; date: string }) {
   const [week, setWeek] = useState<WeekView | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [open, setOpen] = useState<Card | null>(null);
+  const [chores, setChores] = useState<DayChore[]>([]);
   const start = weekStart(date);
 
   const load = useCallback(() => api.week(kidId, start).then(setWeek), [kidId, start]);
   useEffect(() => { load(); }, [load]);
+  const isKid = profile?.role === 'kid';
+  const loadChores = useCallback(() => { if (isKid) api.dayChores(kidId, date).then(setChores).catch(() => undefined); }, [isKid, kidId, date]);
+  useEffect(() => { loadChores(); }, [loadChores]);
   useEffect(() => { api.profiles().then((ps) => setProfile(ps.find((p) => p.id === kidId) ?? null)); }, [kidId]);
   useEffect(() => {
     if (open && week) { const f = week.cards.find((c) => c.id === open.id); if (f && f !== open) setOpen(f); }
@@ -50,6 +55,7 @@ export function DayZoom({ kidId, date }: { kidId: number; date: string }) {
               </section>
             );
           })}
+          {chores.length > 0 && <section className="day-part wide"><ChoreList chores={chores} profile={profile} date={date} onChanged={loadChores} /></section>}
         </div>
       </DndContext>
       {open && <CardPanel card={open} onClose={() => setOpen(null)} onChanged={load} />}

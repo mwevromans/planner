@@ -1,19 +1,25 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import { Avatar } from '../components/Avatar';
 import { CardInner, cardStatus } from '../components/Card';
+import { ChoreList } from '../components/ChoreList';
+import { WallPanel } from '../components/WallPanel';
 import { addDays, longDate, today } from '../dates';
-import { DAY_PARTS, DAY_PART_LABEL, type Overview as OverviewData } from '../types';
+import { DAY_PARTS, DAY_PART_LABEL, type Card, type Overview as OverviewData, type Profile } from '../types';
 
 export function Overview() {
-  const [date, setDate] = useState(today());
+  // null = vandaag; zo schuift een scherm dat altijd aan staat na middernacht vanzelf mee.
+  const [picked, setPicked] = useState<string | null>(null);
+  const date = picked ?? today();
+  const setDate = (d: string) => setPicked(d === today() ? null : d);
+  const [open, setOpen] = useState<{ card: Card; profile: Profile } | null>(null);
   const [data, setData] = useState<OverviewData | null>(null);
+  const load = useCallback(() => api.overview(date).then(setData).catch(() => undefined), [date]);
   useEffect(() => {
-    const load = () => api.overview(date).then(setData).catch(() => undefined);
     load();
     const id = window.setInterval(load, 60_000);
     return () => window.clearInterval(id);
-  }, [date]);
+  }, [load]);
   if (!data) return <div className="center muted">Laden…</div>;
   const isToday = date === today();
   return (
@@ -49,7 +55,8 @@ export function Overview() {
                   <div className="muted" style={{ fontWeight: 800, fontSize: 13, textTransform: 'uppercase', marginBottom: 6 }}>{DAY_PART_LABEL[part].icon} {DAY_PART_LABEL[part].label}</div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     {items.map((c) => (
-                      <div key={c.id} className={`card big ${cardStatus(c) !== 'open' ? 'done' : ''}`} style={{ background: c.color }}>
+                      <div key={c.id} className={`card big ${cardStatus(c) !== 'open' ? 'done' : ''} ${k.profile.role !== 'family' ? 'tappable' : ''}`} style={{ background: c.color }}
+                        onClick={k.profile.role !== 'family' ? () => setOpen({ card: c, profile: k.profile }) : undefined}>
                         <CardInner card={c} />
                       </div>
                     ))}
@@ -57,9 +64,11 @@ export function Overview() {
                 </div>
               );
             })}
+            <ChoreList chores={k.chores} profile={k.profile} date={data.date} onChanged={load} wall />
           </div>
         ))}
       </div>
+      {open && <WallPanel card={open.card} profile={open.profile} onClose={() => setOpen(null)} onChanged={load} />}
     </div>
   );
 }

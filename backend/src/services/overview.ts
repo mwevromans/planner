@@ -2,6 +2,7 @@ import type { Db } from '../db.js';
 import { addDays, weekStart } from '../dates.js';
 import type { Card } from '../types.js';
 import { publicProfile } from '../auth.js';
+import { choresForDay } from './chores.js';
 import { balance, streak } from './points.js';
 import { getProfile, listProfiles } from './profiles.js';
 import { materializeWeek } from './recurrences.js';
@@ -22,6 +23,7 @@ export function overview(db: Db, date: string) {
       return {
         profile: publicProfile(p),
         cards: cardsForRange(db, p.id, date, addDays(date, 1)),
+        chores: p.role === 'kid' ? choresForDay(db, p.id, date) : [],
         balance: p.role === 'kid' ? balance(db, p.id) : null,
         streak: p.role === 'kid' ? streak(db, p.id, date) : null,
       };
