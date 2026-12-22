@@ -14,6 +14,8 @@ function useHash(): string {
   useEffect(() => {
     const on = () => setHash(location.hash);
     window.addEventListener('hashchange', on);
+    // Bij het openen zonder schermadres stuurt App al door vóór deze listener er is; haal dat hier in.
+    on();
     return () => window.removeEventListener('hashchange', on);
   }, []);
   return hash;
