@@ -153,6 +153,7 @@ token voor `Authorization: Bearer`. (O) = alleen ouders.
 | `GET/POST/PATCH/DELETE /recurrences` (O) | wekelijkse items |
 | `GET/POST/PATCH/DELETE /chores` (O) | klusjes beheren |
 | `GET /kids/:id/chores?date=`, `PUT /kids/:id/chores/:choreId {date, done}` | klusjes van een dag, afvinken |
+| `PUT /kids/:id/chores/:choreId/plan {date, shown}` (O) | klusje voor één dag toevoegen of weghalen |
 | `GET /rewards`, `POST/PATCH/DELETE /rewards` (O) | winkeltje |
 | `POST /redemptions {rewardId}` | kind wisselt in |
 | `POST /redemptions/:id/approve` `/deny` (O) | inwisselen afhandelen |
@@ -166,8 +167,9 @@ token voor `Authorization: Bearer`. (O) = alleen ouders.
 
 ## Klusjes
 
-Ouderpaneel → Klusjes: dingen die een kind elke dag kan afvinken, met sterren en voor één of alle
-kinderen. Ze staan op `#/overzicht` (Vandaag) en op de dagweergave van het kind. Eén tik vinkt af;
+Ouderpaneel → Klusjes: dingen die een kind kan afvinken, met sterren en voor één of alle kinderen.
+Per klusje kies je de weekdagen waarop het terugkomt; zonder weekdagen is het een los klusje. Bij
+"Per dag" haal je voor één dag een klusje weg of voeg je er een toe uit de lijst. Ze staan op `#/overzicht` (Vandaag) en op de dagweergave van het kind. Eén tik vinkt af;
 een ouder keurt de sterren goed bij Keuren. Afvinken kan voor vandaag en gisteren. Klusjes tellen
 niet mee voor de streak.
 

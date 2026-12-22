@@ -30,6 +30,17 @@ test('openDb op bestaande database seedt niet opnieuw', () => {
   expect(n).toBe(6);
 });
 
+test('klusjes van voor de weekdagen gelden na de migratie elke dag', () => {
+  const { DatabaseSync } = process.getBuiltinModule('node:sqlite') as typeof import('node:sqlite');
+  const path = join(mkdtempSync(join(tmpdir(), 'planner-')), 'chores.db');
+  openDb(path).close();
+  const old = new DatabaseSync(path);
+  old.exec('drop table chore_days; alter table chores drop column weekdays');
+  old.close();
+  const rows = openDb(path).prepare('select weekdays from chores').all() as any[];
+  expect(rows.map((r) => r.weekdays)).toEqual(Array(5).fill('[1,2,3,4,5,6,7]'));
+});
+
 test('oude database zonder rol family wordt gemigreerd en krijgt een gezinsprofiel', () => {
   const { DatabaseSync } = process.getBuiltinModule('node:sqlite') as typeof import('node:sqlite');
   const path = join(mkdtempSync(join(tmpdir(), 'planner-')), 'migrate.db');

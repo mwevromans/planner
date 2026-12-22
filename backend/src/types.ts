@@ -58,7 +58,7 @@ export interface Recurrence {
   created_by: number;
 }
 
-/** Klusje dat een kind elke dag opnieuw kan afvinken. */
+/** Klusje dat een kind kan afvinken op de dagen waarop het staat. */
 export interface Chore {
   id: number;
   title: string;
@@ -67,6 +67,8 @@ export interface Chore {
   /** null = alle kinderen. */
   profile_id: number | null;
   active: number;
+  /** JSON array van 1..7; leeg = alleen op dagen waarop een ouder het inplant. */
+  weekdays: string;
 }
 
 export interface Reward {

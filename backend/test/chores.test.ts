@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { addDays, today } from '../src/dates.js';
+import { addDays, today, weekday } from '../src/dates.js';
 import type { Db } from '../src/db.js';
 import { balance } from '../src/services/points.js';
 import { appWith, as, loginAs, testDb } from './helpers.js';
@@ -10,7 +10,7 @@ let app: ReturnType<typeof appWith>;
 let sepp: ReturnType<typeof as>;
 let papa: ReturnType<typeof as>;
 const t = today();
-const klus = { title: 'Hond uitlaten', icon: '🐕', points: 3, profileId: null as number | null, active: true };
+const klus = { title: 'Hond uitlaten', icon: '🐕', points: 3, profileId: null as number | null, active: true, weekdays: [1, 2, 3, 4, 5, 6, 7] };
 
 beforeEach(async () => {
   db = testDb();
@@ -80,6 +80,39 @@ describe('klusjes', () => {
     expect((await tick(tp, 1, id, addDays(t, 1), true)).status).toBe(400);
     expect((await tick(ts, 2, id, t, true)).status).toBe(403);
     expect((await tick(ts, 1, liz, t, true)).status).toBe(404);
+  });
+  it('herhaling: alleen op de gekozen weekdagen', async () => {
+    const wd = weekday(t);
+    const id = await make({ weekdays: [wd] });
+    expect((await sepp.get(`/api/kids/1/chores?date=${t}`)).body).toHaveLength(1);
+    expect((await sepp.get(`/api/kids/1/chores?date=${addDays(t, 7)}`)).body).toHaveLength(1);
+    expect((await sepp.get(`/api/kids/1/chores?date=${addDays(t, 1)}`)).body).toHaveLength(0);
+    expect((await tick(ts, 1, id, addDays(t, -1), true)).status).toBe(404);
+    expect((await papa.patch(`/api/chores/${id}`, { points: 5 })).body.weekdays).toBe(`[${wd}]`);
+    expect((await papa.post('/api/chores', { ...klus, weekdays: [8] })).status).toBe(400);
+  });
+  it('los klusje staat er alleen op de ingeplande dag en alleen bij dat kind', async () => {
+    const id = await make({ weekdays: [] });
+    const plan = (who: string, kid: number, c: number, date: string, shown: boolean) =>
+      request(app).put(`/api/kids/${kid}/chores/${c}/plan`).set('Authorization', `Bearer ${who}`).send({ date, shown });
+    expect((await sepp.get('/api/kids/1/chores')).body).toEqual([]);
+    expect((await plan(ts, 1, id, t, true)).status).toBe(403);
+    expect((await plan(tp, 1, id, t, true)).body.map((c: any) => c.id)).toEqual([id]);
+    expect((await papa.get('/api/kids/2/chores')).body).toEqual([]);
+    expect((await sepp.get(`/api/kids/1/chores?date=${addDays(t, 1)}`)).body).toEqual([]);
+    expect((await tick(ts, 1, id, t, true)).status).toBe(200);
+    const liz = await make({ profileId: 2 });
+    expect((await plan(tp, 1, liz, t, true)).status).toBe(404);
+  });
+  it('herhalend klusje kan er één dag af en weer op', async () => {
+    const id = await make();
+    const plan = (shown: boolean) => request(app).put(`/api/kids/1/chores/${id}/plan`).set('Authorization', `Bearer ${tp}`).send({ date: t, shown });
+    expect((await plan(false)).body).toEqual([]);
+    expect((await tick(ts, 1, id, t, true)).status).toBe(404);
+    expect((await sepp.get(`/api/kids/1/chores?date=${addDays(t, 1)}`)).body).toHaveLength(1);
+    expect((await papa.get('/api/kids/2/chores')).body).toHaveLength(1);
+    expect((await plan(true)).body).toHaveLength(1);
+    expect((db.prepare('select count(*) as n from chore_days').get() as any).n).toBe(0);
   });
   it('verwijderen laat verdiende sterren staan en een nieuw klusje erft geen vinkje', async () => {
     const id = await make();

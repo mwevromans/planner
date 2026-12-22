@@ -57,7 +57,15 @@ create table if not exists chores(
   icon text not null,
   points integer not null default 0,
   profile_id integer references profiles(id) on delete cascade,
-  active integer not null default 1
+  active integer not null default 1,
+  weekdays text not null default '[1,2,3,4,5,6,7]'
+);
+create table if not exists chore_days(
+  chore_id integer not null references chores(id) on delete cascade,
+  profile_id integer not null references profiles(id) on delete cascade,
+  date text not null,
+  shown integer not null,
+  primary key(chore_id, profile_id, date)
 );
 create table if not exists rewards(
   id integer primary key,
@@ -182,6 +190,8 @@ function migrate(db: Db) {
   const ccols = (db.prepare('pragma table_info(cards)').all() as { name: string }[]).map((c) => c.name);
   if (!ccols.includes('chore_id')) db.exec('alter table cards add column chore_id integer');
   db.exec('create unique index if not exists cards_chore_day on cards(chore_id, profile_id, origin_date)');
+  const chcols = (db.prepare('pragma table_info(chores)').all() as { name: string }[]).map((c) => c.name);
+  if (!chcols.includes('weekdays')) db.exec("alter table chores add column weekdays text not null default '[1,2,3,4,5,6,7]'");
   const tcols = (db.prepare('pragma table_info(tutor_settings)').all() as { name: string }[]).map((c) => c.name);
   if (tcols.length && !tcols.includes('voice')) db.exec('alter table tutor_settings add column voice integer not null default 0');
   const dcols = (db.prepare('pragma table_info(external_done)').all() as { name: string }[]).map((c) => c.name);

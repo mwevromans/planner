@@ -4,10 +4,12 @@ import type { Db } from '../db.js';
 import { canAccess, requireAuth, requireParent, type AuthedRequest } from '../auth.js';
 import { isIsoDate, today } from '../dates.js';
 import { PlannerError } from '../types.js';
-import { choreInput, chorePatch, choresForDay, createChore, deleteChore, listChores, setChoreDone, updateChore } from '../services/chores.js';
+import { choreInput, chorePatch, choresForDay, createChore, deleteChore, listChores, planChore, setChoreDone, updateChore } from '../services/chores.js';
 import { idParam } from './util.js';
 
-const tick = z.object({ date: z.string().refine(isIsoDate, 'Datum moet YYYY-MM-DD zijn'), done: z.boolean() });
+const date = z.string().refine(isIsoDate, 'Datum moet YYYY-MM-DD zijn');
+const tick = z.object({ date, done: z.boolean() });
+const plan = z.object({ date, shown: z.boolean() });
 
 export function choreRoutes(db: Db) {
   const r = Router();
@@ -31,6 +33,10 @@ export function choreRoutes(db: Db) {
     if (!canAccess(user(req), kidId)) throw new PlannerError(403, 'Dat is niet jouw bord');
     const { date, done } = tick.parse(req.body);
     res.json(setChoreDone(db, user(req), kidId, Number(req.params.choreId), date, done));
+  });
+  r.put('/kids/:id/chores/:choreId/plan', requireParent, (req, res) => {
+    const { date, shown } = plan.parse(req.body);
+    res.json(planChore(db, idParam(req), Number(req.params.choreId), date, shown));
   });
   return r;
 }

@@ -48,6 +48,7 @@ export const api = {
   updateChore: (id: number, c: Partial<ChoreInput>) => call<Chore>('PATCH', `/chores/${id}`, c),
   deleteChore: (id: number) => call<void>('DELETE', `/chores/${id}`),
   dayChores: (kidId: number, date: string) => call<DayChore[]>('GET', `/kids/${kidId}/chores?date=${date}`),
+  planChore: (kidId: number, choreId: number, date: string, shown: boolean) => call<DayChore[]>('PUT', `/kids/${kidId}/chores/${choreId}/plan`, { date, shown }),
   tickChore: (kidId: number, choreId: number, date: string, done: boolean, as?: string) => call<DayChore[]>('PUT', `/kids/${kidId}/chores/${choreId}`, { date, done }, as),
 
   rewards: () => call<Reward[]>('GET', '/rewards'),
@@ -76,7 +77,7 @@ export const api = {
   familyWeek: (start: string) => call<FamilyWeek>('GET', `/family-week?start=${start}`),
 };
 
-export interface ChoreInput { title: string; icon: string; points: number; profileId: number | null; active: boolean }
+export interface ChoreInput { title: string; icon: string; points: number; profileId: number | null; active: boolean; weekdays: number[] }
 
 export interface CardInput {
   profileId: number;

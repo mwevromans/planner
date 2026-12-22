@@ -56,7 +56,7 @@ export interface Recurrence {
 }
 
 /** Klusje in beheer; profile_id null = alle kinderen. */
-export interface Chore { id: number; title: string; icon: string; points: number; profile_id: number | null; active: number }
+export interface Chore { id: number; title: string; icon: string; points: number; profile_id: number | null; active: number; weekdays: string }
 /** Klusje op een bepaalde dag voor een kind. */
 export interface DayChore { id: number; title: string; icon: string; points: number; done_at: string | null; approved_at: string | null }
 

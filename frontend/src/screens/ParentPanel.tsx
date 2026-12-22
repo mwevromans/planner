@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
 import { Header } from '../components/Header';
 import { useSession } from '../session';
@@ -28,6 +28,7 @@ export function ParentPanel() {
 
   const pending = approvals.cards.length + approvals.external.length + approvals.redemptions.length + approvals.tutor.length;
   const kids = sortMembers(profiles);
+  const onlyKids = useMemo(() => sortMembers(profiles.filter((p) => p.role === 'kid')), [profiles]);
 
   return (
     <div className="screen">
@@ -42,7 +43,7 @@ export function ParentPanel() {
       </div>
       {tab === 'keuren' && <Approvals data={approvals} onChanged={load} />}
       {tab === 'kaarten' && <Cards kids={kids} />}
-      {tab === 'klusjes' && <Chores kids={kids.filter((p) => p.role === 'kid')} />}
+      {tab === 'klusjes' && <Chores kids={onlyKids} />}
       {tab === 'beloningen' && <Rewards />}
       {tab === 'hulp' && <TutorTab kids={profiles.filter((p) => p.role === 'kid')} />}
       {tab === 'gezin' && <Family profiles={sortMembers(profiles)} onChanged={load} />}
