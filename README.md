@@ -39,7 +39,8 @@ zichzelf elke minuut. Tik op een kaart om hem af te vinken; wie een pincode heef
 - `http://<host>:3000/#/gezin` — hele week, een rij per gezinslid
 - `http://<host>:3000/#/overzicht` — vandaag per gezinslid
 
-Vast op een iPad: Instellingen → Beeldscherm en helderheid → Automatisch slot → *Nooit*, en
+Vast op een iPad: open de planner via het icoon, log in als ouder en zet Ouderpaneel → Gezin →
+*Vast gezinsscherm* aan; het icoon opent dan altijd met Vandaag. Daarna Instellingen → Beeldscherm en helderheid → Automatisch slot → *Nooit*, en
 Instellingen → Toegankelijkheid → *Begeleide toegang* aan. Open de planner en druk drie keer op de
 boven- of thuisknop om de iPad op de planner vast te zetten.
 

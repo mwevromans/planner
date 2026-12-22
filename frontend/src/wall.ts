@@ -18,3 +18,13 @@ export async function asMember<T>(profile: Profile, pin: string | undefined, fn:
     throw e;
   }
 }
+
+const WALL_KEY = 'planner.wall';
+
+/** Vast gezinsscherm: dit apparaat opent altijd met Vandaag. Staat alleen op het apparaat zelf. */
+export function isWallDevice(): boolean {
+  try { return localStorage.getItem(WALL_KEY) === '1'; } catch { return false; }
+}
+export function setWallDevice(on: boolean) {
+  try { if (on) localStorage.setItem(WALL_KEY, '1'); else localStorage.removeItem(WALL_KEY); } catch { /* prive-modus */ }
+}
