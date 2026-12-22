@@ -51,6 +51,14 @@ create table if not exists cards(
   created_at text not null default (datetime('now')),
   unique(recurrence_id, origin_date)
 );
+create table if not exists chores(
+  id integer primary key autoincrement,
+  title text not null,
+  icon text not null,
+  points integer not null default 0,
+  profile_id integer references profiles(id) on delete cascade,
+  active integer not null default 1
+);
 create table if not exists rewards(
   id integer primary key,
   title text not null,
@@ -159,8 +167,10 @@ create table if not exists redemptions(
 export function openDb(path: string): Db {
   const db = new DatabaseSync(path);
   db.exec('pragma journal_mode = wal; pragma foreign_keys = on;');
+  const hadChores = !!db.prepare("select 1 from sqlite_master where type='table' and name='chores'").get();
   db.exec(SCHEMA);
   migrate(db);
+  if (!hadChores) seedChores(db);
   seed(db);
   return db;
 }
@@ -169,6 +179,9 @@ export function openDb(path: string): Db {
 function migrate(db: Db) {
   const cols = (db.prepare('pragma table_info(profiles)').all() as { name: string }[]).map((c) => c.name);
   if (!cols.includes('tag')) db.exec('alter table profiles add column tag text');
+  const ccols = (db.prepare('pragma table_info(cards)').all() as { name: string }[]).map((c) => c.name);
+  if (!ccols.includes('chore_id')) db.exec('alter table cards add column chore_id integer');
+  db.exec('create unique index if not exists cards_chore_day on cards(chore_id, profile_id, origin_date)');
   const tcols = (db.prepare('pragma table_info(tutor_settings)').all() as { name: string }[]).map((c) => c.name);
   if (tcols.length && !tcols.includes('voice')) db.exec('alter table tutor_settings add column voice integer not null default 0');
   const dcols = (db.prepare('pragma table_info(external_done)').all() as { name: string }[]).map((c) => c.name);
@@ -200,6 +213,16 @@ function migrate(db: Db) {
     commit;
     pragma foreign_keys = on;
   `);
+}
+
+/** Eenmalig bij het aanmaken van de tabel; wat een ouder daarna weggooit komt niet terug. */
+function seedChores(db: Db) {
+  const ins = db.prepare('insert into chores(title, icon, points) values (?,?,1)');
+  ins.run('Vaatwasser inruimen', '🍽️');
+  ins.run('Bordje opgeruimd', '🥣');
+  ins.run('Meegeholpen met afruimen', '🧽');
+  ins.run('Kamer gepoetst', '🧹');
+  ins.run('Zelfstandig gaan slapen', '😴');
 }
 
 function seed(db: Db) {

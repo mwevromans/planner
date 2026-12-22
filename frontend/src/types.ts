@@ -55,6 +55,11 @@ export interface Recurrence {
   active: number;
 }
 
+/** Klusje in beheer; profile_id null = alle kinderen. */
+export interface Chore { id: number; title: string; icon: string; points: number; profile_id: number | null; active: number }
+/** Klusje op een bepaalde dag voor een kind. */
+export interface DayChore { id: number; title: string; icon: string; points: number; done_at: string | null; approved_at: string | null }
+
 export interface Reward { id: number; title: string; icon: string; cost: number; active: number }
 
 export interface Redemption {
@@ -73,7 +78,7 @@ export interface Approvals {
   external: { doneId: number; profile_id: number; title: string; icon: string; date: string; points: number; profile: { name: string; avatar: string } }[];
 }
 
-export interface OverviewMember { profile: Profile; cards: Card[]; balance: number | null; streak: number | null }
+export interface OverviewMember { profile: Profile; cards: Card[]; chores: DayChore[]; balance: number | null; streak: number | null }
 export interface Overview { date: string; members: OverviewMember[] }
 export interface FamilyWeek { weekStart: string; members: { profile: Profile; cards: Card[] }[] }
 

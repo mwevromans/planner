@@ -1,22 +1,27 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import { Avatar } from '../components/Avatar';
 import { CardInner, cardStatus } from '../components/Card';
+import { WallPanel } from '../components/WallPanel';
 import { addDays, DOW, dom, today, weekLabel, weekStart } from '../dates';
-import { DAY_PART_LABEL, type Card, type FamilyWeek as FamilyWeekData } from '../types';
+import { DAY_PART_LABEL, type Card, type FamilyWeek as FamilyWeekData, type Profile } from '../types';
 
-/** Alleen-lezen weekbord van het hele gezin, voor het wanddashboard. */
+/** Weekbord van het hele gezin, voor het wanddashboard. Tik op een kaart om af te vinken. */
 export function FamilyWeek() {
-  const [start, setStart] = useState(() => weekStart(today()));
+  // null = deze week; zo schuift een scherm dat altijd aan staat op maandag vanzelf mee.
+  const [picked, setPicked] = useState<string | null>(null);
+  const start = picked ?? weekStart(today());
+  const setStart = (s: string) => setPicked(s === weekStart(today()) ? null : s);
+  const [open, setOpen] = useState<{ card: Card; profile: Profile } | null>(null);
   const [data, setData] = useState<FamilyWeekData | null>(null);
   const t = today();
 
+  const load = useCallback(() => api.familyWeek(start).then(setData).catch(() => undefined), [start]);
   useEffect(() => {
-    const load = () => api.familyWeek(start).then(setData).catch(() => undefined);
     load();
     const id = window.setInterval(load, 60_000);
     return () => window.clearInterval(id);
-  }, [start]);
+  }, [load]);
 
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
   const order = (c: Card) => ['ochtend', 'middag', 'namiddag', 'avond'].indexOf(c.day_part ?? '');
@@ -46,16 +51,17 @@ export function FamilyWeek() {
               </div>
             ))}
             {data.members.map((m) => (
-              <MemberRow key={m.profile.id} m={m} days={days} today={t} order={order} />
+              <MemberRow key={m.profile.id} m={m} days={days} today={t} order={order} onTap={(card) => setOpen({ card, profile: m.profile })} />
             ))}
           </div>
         </div>
       )}
+      {open && <WallPanel card={open.card} profile={open.profile} onClose={() => setOpen(null)} onChanged={load} />}
     </div>
   );
 }
 
-function MemberRow({ m, days, today, order }: { m: FamilyWeekData['members'][number]; days: string[]; today: string; order: (c: Card) => number }) {
+function MemberRow({ m, days, today, order, onTap }: { m: FamilyWeekData['members'][number]; days: string[]; today: string; order: (c: Card) => number; onTap: (c: Card) => void }) {
   return (
     <>
       <div className="member-head">
@@ -67,7 +73,8 @@ function MemberRow({ m, days, today, order }: { m: FamilyWeekData['members'][num
         return (
           <div key={d} className={`cell ${d === today ? 'today' : ''} ${d < today ? 'past' : ''} ${m.profile.role === 'family' ? 'family-row' : ''}`}>
             {items.map((c) => (
-              <div key={c.id} className={`card compact ${cardStatus(c) !== 'open' ? 'done' : ''}`} style={{ background: c.color }} title={c.day_part ? DAY_PART_LABEL[c.day_part].label : ''}>
+              <div key={c.id} className={`card compact ${cardStatus(c) !== 'open' ? 'done' : ''} ${m.profile.role !== 'family' ? 'tappable' : ''}`} style={{ background: c.color }} title={c.day_part ? DAY_PART_LABEL[c.day_part].label : ''}
+                onClick={m.profile.role !== 'family' ? () => onTap(c) : undefined}>
                 <CardInner card={c} showDeadline={false} />
               </div>
             ))}

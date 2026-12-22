@@ -48,7 +48,7 @@ function ownAndExternal(db: Db, profileId: number, from: string, toExclusive: st
 
 export function stackFor(db: Db, profileId: number): Card[] {
   return db
-    .prepare('select * from cards where profile_id=? and skipped=0 and planned_date is null order by deadline is null, deadline, id')
+    .prepare('select * from cards where profile_id=? and skipped=0 and planned_date is null and chore_id is null order by deadline is null, deadline, id')
     .all(profileId) as unknown as Card[];
 }
 

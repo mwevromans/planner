@@ -1,17 +1,17 @@
 import { getSession, setSession } from './session';
-import type { Approvals, Card, DayPart, FamilyWeek, Overview, Profile, Recurrence, Redemption, Reward, TutorConversation, TutorMessage, TutorSettings, TutorStatus, WeekView } from './types';
+import type { Approvals, Card, Chore, DayChore, DayPart, FamilyWeek, Overview, Profile, Recurrence, Redemption, Reward, TutorConversation, TutorMessage, TutorSettings, TutorStatus, WeekView } from './types';
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
 
-async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function call<T>(method: string, path: string, body?: unknown, as?: string): Promise<T> {
   const headers: Record<string, string> = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
-  const token = getSession()?.token;
+  const token = as ?? getSession()?.token;
   if (token) headers.Authorization = `Bearer ${token}`;
   const res = await fetch(`/api${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
-  if (res.status === 401 && token) setSession(null);
+  if (res.status === 401 && token && !as) setSession(null);
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(res.status, data.error ?? 'Er ging iets mis');
@@ -30,8 +30,8 @@ export const api = {
   updateCard: (id: number, c: Partial<CardInput> | { icon: string } | { points: number; scope: 'title' | 'once' }) => call<Card>('PATCH', `/cards/${id}`, c),
   moveCard: (id: number, plannedDate: string | null, dayPart: DayPart | null) => call<Card>('PATCH', `/cards/${id}`, { plannedDate, dayPart }),
   deleteCard: (id: number) => call<void>('DELETE', `/cards/${id}`),
-  done: (id: number) => call<Card & { needsApproval: boolean }>('POST', `/cards/${id}/done`),
-  undone: (id: number) => call<Card>('POST', `/cards/${id}/undone`),
+  done: (id: number, as?: string) => call<Card & { needsApproval: boolean }>('POST', `/cards/${id}/done`, undefined, as),
+  undone: (id: number, as?: string) => call<Card>('POST', `/cards/${id}/undone`, undefined, as),
   approveCard: (id: number) => call<Card>('POST', `/cards/${id}/approve`),
   rejectCard: (id: number) => call<Card>('POST', `/cards/${id}/reject`),
   setFamilyHidden: (title: string, hidden: boolean) => call<void>('POST', '/family-hidden', { title, hidden }),
@@ -42,6 +42,13 @@ export const api = {
   createRecurrence: (r: RecurrenceInput) => call<Recurrence>('POST', '/recurrences', r),
   updateRecurrence: (id: number, r: Partial<RecurrenceInput>) => call<Recurrence>('PATCH', `/recurrences/${id}`, r),
   deleteRecurrence: (id: number) => call<void>('DELETE', `/recurrences/${id}`),
+
+  chores: () => call<Chore[]>('GET', '/chores'),
+  createChore: (c: ChoreInput) => call<Chore>('POST', '/chores', c),
+  updateChore: (id: number, c: Partial<ChoreInput>) => call<Chore>('PATCH', `/chores/${id}`, c),
+  deleteChore: (id: number) => call<void>('DELETE', `/chores/${id}`),
+  dayChores: (kidId: number, date: string) => call<DayChore[]>('GET', `/kids/${kidId}/chores?date=${date}`),
+  tickChore: (kidId: number, choreId: number, date: string, done: boolean, as?: string) => call<DayChore[]>('PUT', `/kids/${kidId}/chores/${choreId}`, { date, done }, as),
 
   rewards: () => call<Reward[]>('GET', '/rewards'),
   createReward: (r: Omit<Reward, 'id' | 'active'> & { active?: boolean }) => call<Reward>('POST', '/rewards', r),
@@ -68,6 +75,8 @@ export const api = {
   syncNow: () => call<SyncStatus>('POST', '/sync/now'),
   familyWeek: (start: string) => call<FamilyWeek>('GET', `/family-week?start=${start}`),
 };
+
+export interface ChoreInput { title: string; icon: string; points: number; profileId: number | null; active: boolean }
 
 export interface CardInput {
   profileId: number;

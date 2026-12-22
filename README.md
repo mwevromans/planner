@@ -33,11 +33,15 @@ De ouder-pincode is `1234`; wijzig die via Ouderpaneel → Gezin → ✏️.
 ## Op de iPad als app
 
 Open de site in Safari → Delen → **Zet op beginscherm**. De planner opent dan
-zonder browserbalken. Voor het wanddashboard, alleen-lezen en zonder login,
-ververst zichzelf elke minuut:
+zonder browserbalken. Voor het wanddashboard, zonder login, ververst
+zichzelf elke minuut. Tik op een kaart om hem af te vinken; wie een pincode heeft, toetst die in:
 
 - `http://<host>:3000/#/gezin` — hele week, een rij per gezinslid
 - `http://<host>:3000/#/overzicht` — vandaag per gezinslid
+
+Vast op een iPad: Instellingen → Beeldscherm en helderheid → Automatisch slot → *Nooit*, en
+Instellingen → Toegankelijkheid → *Begeleide toegang* aan. Open de planner en druk drie keer op de
+boven- of thuisknop om de iPad op de planner vast te zetten.
 
 ## Ontwikkelen
 
@@ -147,6 +151,8 @@ token voor `Authorization: Bearer`. (O) = alleen ouders.
 | `POST /cards/:id/done` `/undone` | afvinken |
 | `POST /cards/:id/approve` `/reject` (O) | punten goedkeuren |
 | `GET/POST/PATCH/DELETE /recurrences` (O) | wekelijkse items |
+| `GET/POST/PATCH/DELETE /chores` (O) | klusjes beheren |
+| `GET /kids/:id/chores?date=`, `PUT /kids/:id/chores/:choreId {date, done}` | klusjes van een dag, afvinken |
 | `GET /rewards`, `POST/PATCH/DELETE /rewards` (O) | winkeltje |
 | `POST /redemptions {rewardId}` | kind wisselt in |
 | `POST /redemptions/:id/approve` `/deny` (O) | inwisselen afhandelen |
@@ -157,6 +163,13 @@ token voor `Authorization: Bearer`. (O) = alleen ouders.
 | `GET/POST /tutor/:kidId/conversations`, `GET /tutor/conversations/:id`, `POST .../messages` | huiswerkhulp: gesprekken en berichten |
 | `GET/PATCH /tutor/settings/:kidId`, `GET /tutor/status` (O) | plafond, motor, extra instructies, status |
 | `GET /kids/:id/summary` | cijfers voor Home Assistant (publiek) |
+
+## Klusjes
+
+Ouderpaneel → Klusjes: dingen die een kind elke dag kan afvinken, met sterren en voor één of alle
+kinderen. Ze staan op `#/overzicht` (Vandaag) en op de dagweergave van het kind. Eén tik vinkt af;
+een ouder keurt de sterren goed bij Keuren. Afvinken kan voor vandaag en gisteren. Klusjes tellen
+niet mee voor de streak.
 
 ## Regels
 

@@ -5,6 +5,7 @@ import { PlannerError } from './types.js';
 import { profileRoutes } from './routes/profiles.js';
 import { cardRoutes } from './routes/cards.js';
 import { weekAndRecurrenceRoutes } from './routes/recurrences.js';
+import { choreRoutes } from './routes/chores.js';
 import { rewardRoutes } from './routes/rewards.js';
 import { overviewRoutes } from './routes/overview.js';
 import { tutorRoutes } from './routes/tutor.js';
@@ -20,6 +21,7 @@ export function createApp(db: Db, opts: { bridge?: BridgeCall | null } = {}) {
   app.use('/api', profileRoutes(db));
   app.use('/api', cardRoutes(db));
   app.use('/api', weekAndRecurrenceRoutes(db));
+  app.use('/api', choreRoutes(db));
   app.use('/api', rewardRoutes(db));
   app.use('/api', tutorRoutes(db, bridge));
 

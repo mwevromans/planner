@@ -1,3 +1,6 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { openDb } from '../src/db.js';
 
@@ -29,7 +32,7 @@ test('openDb op bestaande database seedt niet opnieuw', () => {
 
 test('oude database zonder rol family wordt gemigreerd en krijgt een gezinsprofiel', () => {
   const { DatabaseSync } = process.getBuiltinModule('node:sqlite') as typeof import('node:sqlite');
-  const path = `/tmp/claude-0/-root-projects-planner/201337aa-e204-4430-b3eb-075f4a3dc6b5/scratchpad/migrate-${Date.now()}.db`;
+  const path = join(mkdtempSync(join(tmpdir(), 'planner-')), 'migrate.db');
   const old = new DatabaseSync(path);
   old.exec(`
     create table profiles(id integer primary key, name text not null, avatar text not null, color text not null,

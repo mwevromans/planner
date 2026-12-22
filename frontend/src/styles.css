@@ -112,6 +112,7 @@ h1, h2, h3 { margin: 0; }
 .card .title { font-weight: 800; font-size: 14px; line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; hyphens: auto; }
 .card .meta { display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px; font-weight: 700; color: rgba(0,0,0,.6); }
 .card .meta .late { color: var(--bad); }
+.card.tappable { cursor: pointer; touch-action: manipulation; }
 .card.done { opacity: .6; }
 .card.done .title { text-decoration: line-through; }
 .card .badge { position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; background: white; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
@@ -286,3 +287,18 @@ h1, h2, h3 { margin: 0; }
 .tutor-input .mic:disabled { opacity: .4; }
 @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
 .density-simple .tutor-input .mic { width: 72px; height: 72px; font-size: 34px; }
+
+/* Klusjes */
+.chores { display: flex; flex-direction: column; gap: 8px; }
+.chores-head { display: flex; justify-content: space-between; font-weight: 800; font-size: 13px; text-transform: uppercase; color: var(--muted); }
+.chore { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 8px 14px 8px 10px; border-radius: 16px; background: var(--paper); box-shadow: 0 2px 6px rgba(0,0,0,.08); text-align: left; touch-action: manipulation; }
+.chore .tick { width: 36px; height: 36px; flex: none; border-radius: 50%; border: 3px solid #d1d5db; display: grid; place-items: center; font-size: 20px; font-weight: 800; color: white; }
+.chore .icon { font-size: 28px; flex: none; }
+.chore .title { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 800; font-size: 16px; line-height: 1.15; }
+.chore .stars { font-weight: 800; white-space: nowrap; }
+.chore.on { background: #dcfce7; }
+.chore.on .tick { background: var(--good); border-color: var(--good); }
+.chore:disabled { cursor: default; }
+.day-part.wide { grid-column: 1 / -1; }
+.day-part.wide .chores { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.day-part.wide .chores-head { grid-column: 1 / -1; }

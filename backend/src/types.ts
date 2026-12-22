@@ -58,6 +58,17 @@ export interface Recurrence {
   created_by: number;
 }
 
+/** Klusje dat een kind elke dag opnieuw kan afvinken. */
+export interface Chore {
+  id: number;
+  title: string;
+  icon: string;
+  points: number;
+  /** null = alle kinderen. */
+  profile_id: number | null;
+  active: number;
+}
+
 export interface Reward {
   id: number;
   title: string;
