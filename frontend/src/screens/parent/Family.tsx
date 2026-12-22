@@ -4,6 +4,7 @@ import { Avatar } from '../../components/Avatar';
 
 import { AVATARS, AVATAR_COLORS } from '../../icons';
 import type { Profile } from '../../types';
+import { isWallDevice, setWallDevice } from '../../wall';
 
 export function Family({ profiles, onChanged }: { profiles: Profile[]; onChanged: () => void }) {
   const [edit, setEdit] = useState<Profile | 'new' | null>(null);
@@ -24,6 +25,7 @@ export function Family({ profiles, onChanged }: { profiles: Profile[]; onChanged
         ))}
         <button className="btn btn-primary" onClick={() => setEdit('new')}>＋ Gezinslid</button>
       </div>
+      <DeviceBox />
       {edit && (
         <div className="overlay" onClick={() => setEdit(null)}>
           <div className="panel" onClick={(e) => e.stopPropagation()}>
@@ -31,6 +33,19 @@ export function Family({ profiles, onChanged }: { profiles: Profile[]; onChanged
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function DeviceBox() {
+  const [wall, setWall] = useState(isWallDevice);
+  return (
+    <div className="box form">
+      <h2>📌 Dit apparaat</h2>
+      <label style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <input type="checkbox" checked={wall} onChange={(e) => { setWallDevice(e.target.checked); setWall(e.target.checked); }} /> Vast gezinsscherm: open altijd met Vandaag
+      </label>
+      <p className="muted" style={{ margin: 0, fontWeight: 600 }}>Geldt alleen voor dit apparaat. Zet het aan vanuit het icoon op het beginscherm, niet vanuit Safari.</p>
     </div>
   );
 }
