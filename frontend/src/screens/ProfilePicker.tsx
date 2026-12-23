@@ -48,9 +48,9 @@ export function ProfilePicker() {
           </button>
         ))}
       </div>
-      <div style={{ display: 'flex', gap: 8 }}>
-        <a className="btn btn-ghost muted" href="#/gezin">📺 Gezinsweek</a>
-        <a className="btn btn-ghost muted" href="#/overzicht">📅 Vandaag</a>
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12 }}>
+        <a className="btn" href="#/gezin">📺 Gezinsweek</a>
+        <a className="btn" href="#/overzicht">📅 Vandaag</a>
       </div>
     </div>
   );

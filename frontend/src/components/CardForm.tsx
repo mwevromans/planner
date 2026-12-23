@@ -100,17 +100,13 @@ export function CardForm({ profileId, initial, template, onSaved, onCancel }: Pr
       <label>Wat ga je doen?
         <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Bijv. huiswerk rekenen" autoFocus maxLength={80} />
       </label>
-      <label>Icoontje</label>
-      <IconPicker value={icon} onChange={setIcon} />
-      <label>Kleur</label>
-      <ColorPicker value={color} onChange={setColor} />
       <label>Deadline: moet af vóór (optioneel)
         <input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
       </label>
-      <label>Waar komt de kaart?</label>
+      <label>Wanneer?</label>
       <div className="segmented">
-        <button type="button" className={!onBoard ? 'on' : ''} onClick={() => setOnBoard(false)}>🧲 Op de stapel (zelf plannen)</button>
-        <button type="button" className={onBoard ? 'on' : ''} onClick={() => { setOnBoard(true); if (!plannedDate) setPlannedDate(deadline || today()); }}>📅 Meteen op een dag</button>
+        <button type="button" className={!onBoard ? 'on' : ''} onClick={() => setOnBoard(false)}>🧲 Nog te plannen</button>
+        <button type="button" className={onBoard ? 'on' : ''} onClick={() => { setOnBoard(true); if (!plannedDate) setPlannedDate(deadline || today()); }}>📅 Op een dag</button>
       </div>
       {onBoard && (
         <>
@@ -129,13 +125,20 @@ export function CardForm({ profileId, initial, template, onSaved, onCancel }: Pr
         </>
       )}
       {isParent && targetIsKid && (
-        <label>Punten (0 = geen)
+        <label>Sterren (0 = geen)
           <input type="number" min={0} max={1000} value={points} onChange={(e) => setPoints(Number(e.target.value))} />
         </label>
       )}
-      <label>Notitie
-        <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Bijv. blz. 12 t/m 14" maxLength={500} />
-      </label>
+      <details className="more" open={!!base?.notes}>
+        <summary>Plaatje, kleur en notitie</summary>
+        <label>Icoontje</label>
+        <IconPicker value={icon} onChange={setIcon} />
+        <label>Kleur</label>
+        <ColorPicker value={color} onChange={setColor} />
+        <label>Notitie
+          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Bijv. blz. 12 t/m 14" maxLength={500} />
+        </label>
+      </details>
       {error && <div className="error">{error}</div>}
       <div className="actions" style={{ display: 'flex', gap: 10 }}>
         <button type="button" className="btn" onClick={onCancel} style={{ flex: 1 }}>Annuleren</button>

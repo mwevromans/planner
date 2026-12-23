@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { api } from '../api';
 import { deadlineLabel, longDate } from '../dates';
 import { useSession } from '../session';
-import { DAY_PART_LABEL, type Card } from '../types';
+import { partLabel, type Card } from '../types';
 import { cardStatus } from './Card';
 import { CardForm, IconPicker } from './CardForm';
 import { go } from '../App';
@@ -50,15 +50,15 @@ export function CardPanel({ card, onClose, onChanged, readOnly = false }: Props)
               <span className="icon" style={{ background: card.color }}>{card.icon}</span>
               <div>
                 <h2>{card.title}</h2>
-                {card.planned_date && card.day_part && <div className="muted">{longDate(card.planned_date)} · {DAY_PART_LABEL[card.day_part].label}{card.time ? ` · ${card.time}` : ''}</div>}
-                {!card.planned_date && <div className="muted">Ligt nog op de stapel</div>}
+                {card.planned_date && card.day_part && <div className="muted">{longDate(card.planned_date)} · {partLabel(card)}{card.time ? ` · ${card.time}` : ''}</div>}
+                {!card.planned_date && <div className="muted">Nog niet ingepland</div>}
               </div>
             </div>
-            {status === 'done' && <div className="status good">✓ Klaar{card.points > 0 ? ` · ${card.points} punten verdiend` : ''}</div>}
-            {status === 'wait' && <div className="status wait">⏳ Klaar! Papa of mama kijkt nog even na voor de {card.points} punten.</div>}
+            {status === 'done' && <div className="status good">✓ Klaar{card.points > 0 ? ` · ${card.points} sterren verdiend` : ''}</div>}
+            {status === 'wait' && <div className="status wait">⏳ Klaar! Papa of mama kijkt nog even na voor de {card.points} sterren.</div>}
             <div className="facts">
               {card.deadline && <span className="chip" style={{ color: deadlineLabel(card.deadline).late && status === 'open' ? 'var(--bad)' : undefined }}>📅 Moet af vóór {longDate(card.deadline)}</span>}
-              {card.points > 0 && <span className="chip">⭐ {card.points} punten</span>}
+              {card.points > 0 && <span className="chip">⭐ {card.points}</span>}
               {card.recurrence_id && <span className="chip">🔁 Elke week</span>}
               {card.source && <span className="chip"> Apple-agenda</span>}
               {card.kids_hidden && <span className="chip">🙈 Niet bij de kinderen</span>}
@@ -92,7 +92,7 @@ export function CardPanel({ card, onClose, onChanged, readOnly = false }: Props)
               {!readOnly && !external && status === 'done' && isParent && <button className="btn" onClick={() => run(() => api.undone(card.id))}>Ongedaan maken</button>}
               {!readOnly && !external && status === 'done' && !isParent && card.points === 0 && <button className="btn" onClick={() => run(() => api.undone(card.id))}>Toch niet klaar</button>}
               {!readOnly && !external && status === 'wait' && isParent && <button className="btn btn-good" onClick={() => run(() => api.approveCard(card.id))}>✓ Goedkeuren</button>}
-              {!readOnly && !external && card.planned_date && <button className="btn" onClick={() => run(() => api.moveCard(card.id, null, null))}>🧲 Terug op de stapel</button>}
+              {!readOnly && !external && card.planned_date && <button className="btn" onClick={() => run(() => api.moveCard(card.id, null, null))}>🧲 Terug naar Nog te plannen</button>}
               {!readOnly && !external && canEdit && <button className="btn" onClick={() => setEditing(true)}>✏️ Aanpassen</button>}
               {!readOnly && !external && <button className="btn" onClick={() => setCopying(true)}>📋 Kopie</button>}
               {!readOnly && !external && canEdit && <button className="btn btn-bad" onClick={() => { if (confirm(`"${card.title}" weggooien?`)) run(() => api.deleteCard(card.id), onClose); }}>🗑️ Weg</button>}

@@ -240,7 +240,7 @@ export function externalCards(db: Db, profileId: number, from: string, toExclusi
     id: -r.id, profile_id: profileId, title: r.title, icon: r.icon_override ?? defaultIcon(r.title, !!r.all_day), color, points: r.points,
     deadline: null, planned_date: r.date, day_part: r.day_part, time: r.time, notes: r.location, created_by: 0,
     recurrence_id: null, origin_date: null, skipped: 0, done_at: r.done_at, approved_at: r.approved_at, approved_by: r.approved_by,
-    created_at: '', source: 'apple' as const,
+    created_at: '', source: 'apple' as const, all_day: !!r.all_day && !r.time,
   }));
 }
 

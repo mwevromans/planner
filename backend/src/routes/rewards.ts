@@ -11,7 +11,7 @@ import { pendingRequests } from '../services/tutor.js';
 import { balance, reserved } from '../services/points.js';
 import { listProfiles } from '../services/profiles.js';
 import {
-  approveRedemption, createReward, deleteReward, denyRedemption, listRedemptions, listRewards,
+  approveRedemption, cancelRedemption, createReward, deleteReward, denyRedemption, listRedemptions, listRewards,
   pendingRedemptions, requestRedemption, rewardInput, rewardPatch, updateReward,
 } from '../services/rewards.js';
 import { idParam } from './util.js';
@@ -47,6 +47,7 @@ export function rewardRoutes(db: Db) {
     if (user(req).role === 'parent') throw new PlannerError(400, 'Alleen kinderen kunnen inwisselen');
     res.status(201).json(requestRedemption(db, user(req), rewardId));
   });
+  r.delete('/redemptions/:id', (req, res) => { cancelRedemption(db, user(req), idParam(req)); res.status(204).end(); });
   r.post('/redemptions/:id/approve', requireParent, (req, res) => res.json(approveRedemption(db, user(req), idParam(req))));
   r.post('/redemptions/:id/deny', requireParent, (req, res) => res.json(denyRedemption(db, idParam(req))));
 

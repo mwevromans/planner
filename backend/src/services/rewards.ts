@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Db } from '../db.js';
 import { nowIso } from '../dates.js';
+import { canAccess } from '../auth.js';
 import { PlannerError, type Profile, type Redemption, type Reward } from '../types.js';
 import { balance, reserved } from './points.js';
 
@@ -64,7 +65,7 @@ export function requestRedemption(db: Db, user: Profile, rewardId: number): Rede
   const reward = getReward(db, rewardId);
   if (!reward.active) throw new PlannerError(404, 'Beloning niet gevonden');
   const available = balance(db, user.id) - reserved(db, user.id);
-  if (available < reward.cost) throw new PlannerError(409, 'Niet genoeg punten');
+  if (available < reward.cost) throw new PlannerError(409, 'Niet genoeg sterren');
   const r = db.prepare('insert into redemptions(profile_id, reward_id, cost) values (?,?,?)').run(user.id, reward.id, reward.cost);
   return listRedemptions(db).find((x) => x.id === Number(r.lastInsertRowid))!;
 }
@@ -80,6 +81,14 @@ export function approveRedemption(db: Db, parent: Profile, id: number): Redempti
   if (r.approved_at || r.denied_at) throw new PlannerError(409, 'Al afgehandeld');
   db.prepare('update redemptions set approved_at=?, approved_by=? where id=?').run(nowIso(), parent.id, id);
   return listRedemptions(db).find((x) => x.id === id)!;
+}
+
+/** Kind bedenkt zich voordat een ouder heeft gekeken; de sterren komen weer vrij. */
+export function cancelRedemption(db: Db, user: Profile, id: number): void {
+  const r = getRedemption(db, id);
+  if (!canAccess(user, r.profile_id)) throw new PlannerError(403, 'Dat is niet jouw winkeltje');
+  if (r.approved_at || r.denied_at) throw new PlannerError(409, 'Al afgehandeld');
+  db.prepare('delete from redemptions where id=?').run(id);
 }
 
 export function denyRedemption(db: Db, id: number): RedemptionView {

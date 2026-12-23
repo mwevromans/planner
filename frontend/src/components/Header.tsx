@@ -35,8 +35,8 @@ export function Header({ profile, balance, streak, pending = 0, children, onProf
       <span className="spacer" />
       {children}
       {viewingOther
-        ? <button className="icon-btn" title="Terug naar ouderpaneel" onClick={() => go('/ouders')}>🏠</button>
-        : <button className="icon-btn" title="Wissel van profiel" onClick={() => { setSession(null); go('/'); }}>👋</button>}
+        ? <button className="btn btn-small" onClick={() => go('/ouders')}>← Ouders</button>
+        : <button className="btn btn-small" onClick={() => { setSession(null); go('/'); }}>👋 Wissel</button>}
     </div>
   );
 }
