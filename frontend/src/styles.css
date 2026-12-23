@@ -2,12 +2,12 @@
   --bg: #fffbeb;
   --paper: #ffffff;
   --ink: #1f2937;
-  --muted: #6b7280;
+  --muted: #596273;
   --line: #f3e8c8;
-  --accent: #f472b6;
+  --accent: #db2777;
   --accent-ink: #9d174d;
-  --good: #16a34a;
-  --bad: #dc2626;
+  --good: #15803d;
+  --bad: #b91c1c;
   --wait: #d97706;
   --radius: 20px;
   --shadow: 0 6px 20px rgba(120, 90, 20, 0.10);
@@ -22,18 +22,19 @@ body {
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
 input, select, textarea { font: inherit; color: inherit; }
 h1, h2, h3 { margin: 0; }
+input[type=checkbox] { width: 26px; height: 26px; flex: none; accent-color: var(--accent); }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   padding: 12px 18px; border-radius: 999px; background: var(--paper); box-shadow: var(--shadow);
-  font-weight: 700; font-size: 16px; min-height: 48px; transition: transform .08s;
+  font-weight: 700; font-size: 16px; min-height: 48px; transition: transform .08s; text-decoration: none; color: inherit;
 }
 .btn:active { transform: scale(.96); }
 .btn-primary { background: var(--accent); color: white; }
 .btn-good { background: var(--good); color: white; }
 .btn-bad { background: #fee2e2; color: var(--bad); }
 .btn-ghost { box-shadow: none; background: transparent; }
-.btn-small { padding: 8px 14px; min-height: 36px; font-size: 14px; }
+.btn-small { padding: 8px 14px; min-height: 44px; min-width: 44px; font-size: 15px; }
 .btn:disabled { opacity: .45; cursor: default; transform: none; }
 .icon-btn { width: 48px; height: 48px; border-radius: 50%; background: var(--paper); box-shadow: var(--shadow); font-size: 22px; display: inline-flex; align-items: center; justify-content: center; }
 
@@ -63,6 +64,7 @@ h1, h2, h3 { margin: 0; }
 .header .who .avatar { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; }
 .header .spacer { flex: 1; }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--paper); box-shadow: var(--shadow); font-weight: 800; font-size: 16px; }
+button.chip { min-height: 44px; }
 .weeknav { display: flex; align-items: center; gap: 6px; }
 .weeknav .label { font-weight: 800; min-width: 130px; text-align: center; }
 
@@ -70,10 +72,9 @@ h1, h2, h3 { margin: 0; }
 .board-wrap { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .board-scroll { flex: 1; overflow: auto; padding: 0 12px 12px; }
 .board {
-  display: grid; grid-template-columns: 56px repeat(7, minmax(120px, 1fr)); grid-template-rows: auto repeat(4, minmax(110px, auto));
-  gap: 6px; min-width: 900px;
+  display: grid; grid-template-columns: 66px repeat(7, minmax(0, 1fr)); grid-template-rows: auto repeat(4, minmax(110px, auto));
+  gap: 6px;
 }
-.density-simple .board { grid-template-columns: 56px repeat(7, minmax(150px, 1fr)); grid-template-rows: auto repeat(4, minmax(130px, auto)); min-width: 1100px; }
 .board .corner { }
 .day-head { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 4px 0; }
 .day-head button { width: 100%; border-radius: 14px; padding: 8px 4px; background: var(--paper); box-shadow: var(--shadow); font-weight: 800; display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
@@ -81,9 +82,11 @@ h1, h2, h3 { margin: 0; }
 .day-head .dom { font-size: 22px; }
 .day-head.today button { background: var(--accent); color: white; }
 .day-head.today .dow { color: #fff; opacity: .85; }
-.part-head { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 800; color: var(--muted); text-align: center; }
+.part-head { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; font-weight: 800; color: var(--muted); text-align: center; }
 .part-head span:first-child { font-size: 22px; }
 .cell { background: rgba(255,255,255,.55); border-radius: 16px; padding: 6px; display: flex; flex-direction: column; gap: 6px; border: 2px dashed transparent; transition: background .1s, border-color .1s; min-height: 100%; }
+/* Kaarten krimpen niet mee; past het niet, dan scrolt het vak */
+.cell .card { flex: none; }
 .cell.today { background: rgba(255,255,255,.9); }
 .cell.past { opacity: .75; }
 .cell.over { border-color: var(--accent); background: #fdf2f8; }
@@ -92,13 +95,14 @@ h1, h2, h3 { margin: 0; }
 .screen.fit { height: 100dvh; min-height: 0; overflow: hidden; }
 .screen.fit .board-scroll { display: flex; flex-direction: column; min-height: 0; }
 .screen.fit .board { flex: 1; min-height: 0; grid-template-rows: auto repeat(4, minmax(0, 1fr)); }
+.screen.fit .board.has-allday { grid-template-rows: auto auto repeat(4, minmax(0, 1fr)); }
 .screen.fit .cell { min-height: 0; overflow-y: auto; }
 /* Vol vak: compacte kaarten, één regel */
 .cell.crowded { gap: 4px; padding: 4px; }
-.cell.crowded .card, .density-simple .cell.crowded .card { min-height: 0; padding: 4px 8px; gap: 6px; flex-direction: row; align-items: center; text-align: left; justify-content: flex-start; }
+.cell.crowded .card, .density-simple .cell.crowded .card { min-height: 36px; padding: 4px 8px; gap: 6px; flex-direction: row; align-items: center; text-align: left; justify-content: flex-start; }
 .cell.crowded .card .icon, .density-simple .cell.crowded .card .icon { font-size: 20px; }
-.cell.crowded .card .title, .density-simple .cell.crowded .card .title { font-size: 12px; -webkit-line-clamp: 1; }
-.cell.crowded .card .meta, .density-simple .cell.crowded .card .meta { font-size: 11px; justify-content: flex-start; }
+.cell.crowded .card .title, .density-simple .cell.crowded .card .title { font-size: 14px; -webkit-line-clamp: 1; }
+.cell.crowded .card .meta, .density-simple .cell.crowded .card .meta { font-size: 13px; justify-content: flex-start; }
 .cell.crowded .card .meta .clock svg, .density-simple .cell.crowded .card .meta .clock svg { width: 12px; height: 12px; }
 
 /* Kaart */
@@ -109,8 +113,8 @@ h1, h2, h3 { margin: 0; }
 }
 .card .icon { font-size: 26px; flex: none; }
 .card .body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; }
-.card .title { font-weight: 800; font-size: 14px; line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; hyphens: auto; }
-.card .meta { display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px; font-weight: 700; color: rgba(0,0,0,.6); }
+.card .title { font-weight: 800; font-size: 15px; line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; hyphens: auto; }
+.card .meta { display: flex; gap: 6px; flex-wrap: wrap; font-size: 13px; font-weight: 700; color: rgba(0,0,0,.7); }
 .card .meta .late { color: var(--bad); }
 .card.tappable { cursor: pointer; touch-action: manipulation; }
 .card.done { opacity: .6; }
@@ -122,7 +126,7 @@ h1, h2, h3 { margin: 0; }
 .card-ghost { transform: rotate(-3deg) scale(1.05); box-shadow: 0 12px 30px rgba(0,0,0,.2); }
 .density-simple .card { flex-direction: column; align-items: center; text-align: center; padding: 10px 6px; gap: 4px; min-height: 96px; justify-content: center; }
 .density-simple .card .icon { font-size: 40px; }
-.density-simple .card .title { font-size: 12px; -webkit-line-clamp: 2; }
+.density-simple .card .title { font-size: 14px; -webkit-line-clamp: 2; }
 .density-simple .card .meta { justify-content: center; }
 .card.big { min-height: 72px; padding: 12px 14px; }
 .card.big .icon { font-size: 40px; }
@@ -163,19 +167,19 @@ h1, h2, h3 { margin: 0; }
 .form .row { display: flex; gap: 12px; flex-wrap: wrap; }
 .form .row > label { flex: 1 1 140px; }
 .icon-picker .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-.icon-picker .tabs button { padding: 6px 12px; border-radius: 999px; background: var(--line); font-weight: 700; font-size: 13px; }
+.icon-picker .tabs button { min-height: 44px; padding: 6px 14px; border-radius: 999px; background: var(--line); font-weight: 700; font-size: 14px; }
 .icon-picker .tabs button.on { background: var(--accent); color: white; }
 .icon-picker .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
 .icon-picker .grid button { font-size: 28px; height: 52px; border-radius: 14px; background: #fffdf5; border: 2px solid transparent; }
 .icon-picker .grid button.on { border-color: var(--accent); background: #fdf2f8; }
-.color-picker { display: flex; gap: 10px; }
-.color-picker button { width: 40px; height: 40px; border-radius: 50%; border: 3px solid transparent; }
+.color-picker { display: flex; flex-wrap: wrap; gap: 10px; }
+.color-picker button { width: 44px; height: 44px; border-radius: 50%; border: 3px solid transparent; }
 .color-picker button.on { border-color: var(--ink); }
-.weekday-picker { display: flex; gap: 6px; }
-.weekday-picker button { width: 42px; height: 42px; border-radius: 50%; background: var(--line); font-weight: 800; }
+.weekday-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+.weekday-picker button { width: 44px; height: 44px; border-radius: 50%; background: var(--line); font-weight: 800; }
 .weekday-picker button.on { background: var(--accent); color: white; }
 .segmented { display: flex; gap: 6px; flex-wrap: wrap; }
-.segmented button { padding: 8px 12px; border-radius: 999px; background: var(--line); font-weight: 700; }
+.segmented button { min-height: 44px; padding: 8px 14px; border-radius: 999px; background: var(--line); font-weight: 700; }
 .segmented button.on { background: var(--accent); color: white; }
 
 /* Dag-zoom */
@@ -195,22 +199,23 @@ h1, h2, h3 { margin: 0; }
 .list-item .icon { font-size: 30px; }
 .list-item .body { flex: 1; min-width: 0; }
 .list-item .title { font-weight: 800; }
-.list-item .sub { font-size: 13px; color: var(--muted); font-weight: 700; }
-.pill { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+.list-item .sub { font-size: 14px; color: var(--muted); font-weight: 700; }
+.pill { padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 800; }
 .pill.wacht { background: #fef3c7; color: #92400e; }
 .pill.gekregen { background: #dcfce7; color: #166534; }
 .pill.nee { background: #fee2e2; color: #991b1b; }
 .pill.off { background: var(--line); color: var(--muted); }
 
 /* Ouderpaneel */
-.tabs-bar { display: flex; gap: 8px; padding: 0 16px 12px; overflow-x: auto; }
-.tabs-bar button { padding: 10px 16px; border-radius: 999px; background: var(--paper); box-shadow: var(--shadow); font-weight: 800; white-space: nowrap; position: relative; }
+/* Ruimte boven de tabs: het tellertje steekt uit en zou anders worden afgesneden */
+.tabs-bar { display: flex; gap: 8px; padding: 8px 16px 12px; margin-top: -8px; overflow-x: auto; flex: none; }
+.tabs-bar button { min-height: 44px; padding: 10px 16px; border-radius: 999px; background: var(--paper); box-shadow: var(--shadow); font-weight: 800; white-space: nowrap; position: relative; }
 .tabs-bar button.on { background: var(--accent); color: white; }
-.tabs-bar .count { position: absolute; top: -6px; right: -6px; background: var(--bad); color: white; border-radius: 999px; min-width: 22px; height: 22px; display: grid; place-items: center; font-size: 12px; }
+.tabs-bar .count { position: absolute; top: -6px; right: -6px; background: var(--bad); color: white; border-radius: 999px; min-width: 22px; height: 22px; display: grid; place-items: center; font-size: 13px; }
 .section { padding: 0 16px 20px; display: flex; flex-direction: column; gap: 12px; }
 .section h2 { font-size: 20px; }
 .kid-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-.kid-tabs button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--paper); box-shadow: var(--shadow); font-weight: 800; }
+.kid-tabs button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border-radius: 999px; background: var(--paper); box-shadow: var(--shadow); font-weight: 800; }
 .kid-tabs button.on { outline: 3px solid var(--accent); }
 .two-col { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
 .box { background: var(--paper); border-radius: 22px; box-shadow: var(--shadow); padding: 16px; }
@@ -236,16 +241,15 @@ h1, h2, h3 { margin: 0; }
 
 /* Familie-evenementen op een persoonlijk bord */
 .card.family { border: 2px dashed rgba(0,0,0,.35); box-shadow: none; touch-action: auto; }
-.card .badge.family { background: #fecaca; }
 .overview .kid.family-col { background: #fff1f2; }
 
 /* Gezinsweek */
-.family-board { display: grid; grid-template-columns: 120px repeat(7, minmax(120px, 1fr)); gap: 6px; min-width: 980px; }
+.family-board { display: grid; grid-template-columns: 76px repeat(7, minmax(0, 1fr)); gap: 6px; }
 .member-head { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-weight: 800; font-size: 14px; text-align: center; }
 .cell.family-row { background: #fff1f2; }
 .card.compact { min-height: 40px; padding: 6px 8px; }
 .card.compact .icon { font-size: 20px; }
-.card.compact .title { font-size: 13px; }
+.card.compact .title { font-size: 14px; }
 .overview .kid-head .chips .chip { font-size: 14px; padding: 6px 10px; white-space: nowrap; }
 .overview .kid-head { flex-wrap: wrap; row-gap: 6px; }
 
@@ -290,9 +294,9 @@ h1, h2, h3 { margin: 0; }
 
 /* Klusjes */
 .chores { display: flex; flex-direction: column; gap: 8px; }
-.chores-head { display: flex; justify-content: space-between; font-weight: 800; font-size: 13px; text-transform: uppercase; color: var(--muted); }
+.chores-head { display: flex; justify-content: space-between; font-weight: 800; font-size: 14px; text-transform: uppercase; color: var(--muted); }
 .chore { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 8px 14px 8px 10px; border-radius: 16px; background: var(--paper); box-shadow: 0 2px 6px rgba(0,0,0,.08); text-align: left; touch-action: manipulation; }
-.chore .tick { width: 36px; height: 36px; flex: none; border-radius: 50%; border: 3px solid #d1d5db; display: grid; place-items: center; font-size: 20px; font-weight: 800; color: white; }
+.chore .tick { width: 36px; height: 36px; flex: none; border-radius: 50%; border: 3px solid #868e9c; display: grid; place-items: center; font-size: 20px; font-weight: 800; color: white; }
 .chore .icon { font-size: 28px; flex: none; }
 .chore .title { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 800; font-size: 16px; line-height: 1.15; }
 .chore .stars { font-weight: 800; white-space: nowrap; }
@@ -322,12 +326,12 @@ h1, h2, h3 { margin: 0; }
 .kid-strip .chores { flex: 1; min-width: 0; flex-direction: row; flex-wrap: wrap; align-items: stretch; }
 .kid-strip .chores-head { flex: 0 0 76px; flex-direction: column; justify-content: center; }
 /* Het plaatje staat in het rondje; na afvinken komt daar het vinkje. */
-.kid-strip .chore { flex: 1 1 150px; width: auto; display: grid; grid-template-columns: 40px 1fr; column-gap: 8px; row-gap: 0; padding: 6px 8px; align-content: center; }
+.kid-strip .chore { flex: 1 1 150px; max-width: 260px; width: auto; display: grid; grid-template-columns: 40px 1fr; column-gap: 8px; row-gap: 0; padding: 6px 8px; align-content: center; }
 .kid-strip .chore .tick, .kid-strip .chore .icon { grid-row: 1 / 3; grid-column: 1; align-self: center; width: 40px; height: 40px; }
-.kid-strip .chore .icon { border: 3px solid #d1d5db; border-radius: 50%; display: grid; place-items: center; font-size: 20px; }
+.kid-strip .chore .icon { border: 3px solid #868e9c; border-radius: 50%; display: grid; place-items: center; font-size: 20px; }
 .kid-strip .chore:not(.on) .tick, .kid-strip .chore.on .icon { display: none; }
-.kid-strip .chore .title { font-size: 13px; overflow-wrap: break-word; hyphens: auto; align-self: end; }
-.kid-strip .chore .stars { font-size: 12px; grid-column: 2; }
+.kid-strip .chore .title { font-size: 14px; overflow-wrap: break-word; hyphens: auto; align-self: end; }
+.kid-strip .chore .stars { font-size: 13px; grid-column: 2; }
 @media (max-width: 600px) {
   .kid-strip { overflow-x: auto; }
   .kid-strip .chores { flex: none; flex-wrap: nowrap; }
@@ -343,8 +347,8 @@ h1, h2, h3 { margin: 0; }
 .phone-week .header::before { content: ''; order: 1; flex: 0 0 100%; margin-top: -8px; }
 .phone-days { display: flex; gap: 3px; padding: 0 6px; flex: none; }
 .phone-days button { flex: 1 1 0; min-width: 0; height: 58px; padding: 4px 0; border-radius: 14px; background: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; font-weight: 800; touch-action: manipulation; }
-.phone-days .step { flex: 0 0 30px; background: none; font-size: 26px; }
-.phone-days .dow { font-size: 12px; color: var(--muted); text-transform: uppercase; }
+.phone-days .step { flex: 0 0 36px; background: none; font-size: 26px; }
+.phone-days .dow { font-size: 13px; color: var(--muted); text-transform: uppercase; }
 .phone-days .dom { font-size: 18px; }
 .phone-days .dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 2px; }
 .phone-days .dot.filled { background: var(--accent-ink); }
@@ -354,9 +358,66 @@ h1, h2, h3 { margin: 0; }
 .phone-days .on .dot.filled { background: white; }
 .phone-title { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 4px 14px; flex: none; }
 .phone-title h2 { font-size: 18px; }
-.phone-day { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 56px 1fr; grid-auto-rows: minmax(56px, auto); align-content: start; gap: 6px; padding: 8px 12px 12px 4px; }
+.phone-day { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 66px 1fr; grid-auto-rows: minmax(56px, auto); align-content: start; gap: 6px; padding: 8px 12px 12px 4px; }
 .screen.fit .phone-day .cell { min-height: 56px; overflow: visible; }
 .phone-day .card, .phone-week .stack .card { touch-action: manipulation; }
 .phone-day .card, .density-simple .phone-day .card { flex-direction: row; justify-content: flex-start; text-align: left; min-height: 52px; }
 .phone-day .card .title, .density-simple .phone-day .card .title { font-size: 16px; }
 .phone-week .stack { padding: 8px 12px 10px; }
+
+.day-title { font-size: 26px; min-width: 260px; text-align: center; }
+
+/* Hele dag: balken boven de dagdelen */
+.allday { grid-column: 2 / -1; display: grid; gap: 4px 6px; grid-auto-flow: row dense; align-content: center; max-height: 136px; overflow-y: auto; }
+.allday .card, .density-simple .allday .card { flex-direction: row; justify-content: flex-start; text-align: left; min-height: 36px; padding: 4px 10px; box-shadow: none; }
+.allday .card .icon, .density-simple .allday .card .icon { font-size: 20px; }
+.allday .avatar { flex: none; }
+
+/* Staande tablet: smalle kolommen, dus plaatje boven de titel */
+@media (min-width: 601px) and (max-width: 1000px) {
+  .header { gap: 6px; padding: 12px; }
+  .day-title { font-size: 22px; min-width: 0; }
+  /* Eén dag breed: de titel heeft de ruimte harder nodig dan het plaatje */
+  .allday .card.one { padding: 4px 6px; }
+  .allday .card.one .icon { display: none; }
+  .allday .card.one .title { font-size: 14px; }
+  .board .cell .card, .board .cell.crowded .card, .family-board .cell .card { flex-direction: column; align-items: center; text-align: center; gap: 2px; padding: 6px 4px; }
+  .board .cell .card .body, .family-board .cell .card .body { width: 100%; flex: none; }
+  .board .cell .card .meta, .family-board .cell .card .meta { justify-content: center; }
+  .board .cell .card .title, .family-board .cell .card .title { font-size: 14px; -webkit-line-clamp: 3; }
+}
+
+/* Vandaag: ouders zonder plannen */
+.overview .kid.quiet { flex-direction: row; flex-wrap: wrap; align-items: center; align-self: start; font-weight: 800; }
+.overview .quiet .who { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Gezinsweek op de telefoon: lijst per dag */
+.agenda { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 24px; }
+.agenda section { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; }
+.agenda section.past { opacity: .6; }
+.agenda h2 { font-size: 18px; }
+.agenda .card .title { font-size: 16px; }
+.agenda .when { font-weight: 800; font-size: 14px; white-space: nowrap; }
+
+/* Formulieren: opslaan blijft in beeld, bijzaken ingeklapt */
+.panel .form > div:last-child { position: sticky; bottom: -20px; margin: 0 -20px -20px; padding: 12px 20px 20px; background: var(--paper); }
+.more summary { min-height: 44px; display: flex; align-items: center; gap: 8px; font-weight: 800; cursor: pointer; list-style: none; }
+.more summary::-webkit-details-marker { display: none; }
+.more summary::before { content: '＋'; }
+.more[open] summary::before { content: '−'; }
+.more > label { margin-top: 12px; margin-bottom: 6px; }
+
+@media (max-width: 600px) {
+  .weeknav { width: 100%; }
+  .weeknav .icon-btn { flex: none; }
+  .weeknav .label, .day-title { flex: 1; min-width: 0 !important; }
+  .day-title { font-size: 19px; }
+}
+
+/* Liggende tablet: lage vakken, dus compactere kaarten zodat tijd en sterren zichtbaar blijven */
+@media (min-width: 1001px) {
+  .board .cell .card { padding: 4px 8px; gap: 6px; }
+  .board .cell .card .icon { font-size: 21px; }
+  .board .cell .card .meta { gap: 0 4px; }
+  .board .cell .card .meta .clock svg { display: none !important; } /* het klokje zet zijn display inline */
+}

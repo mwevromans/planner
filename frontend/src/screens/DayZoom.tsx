@@ -43,9 +43,16 @@ export function DayZoom({ kidId, date }: { kidId: number; date: string }) {
       </Header>
       <DndContext>
         <div className="day-parts">
+          {[...fam, ...cards].some((c) => c.all_day) && (
+            <section className="day-part wide">
+              <h3><span>📅</span>Hele dag</h3>
+              {fam.filter((c) => c.all_day).map((c) => <CardView key={`f${c.id}`} card={c} draggable={false} big family />)}
+              {cards.filter((c) => c.all_day).map((c) => <CardView key={c.id} card={c} onTap={setOpen} draggable={false} big />)}
+            </section>
+          )}
           {DAY_PARTS.map((part) => {
-            const items = cards.filter((c) => c.day_part === part);
-            const famItems = fam.filter((c) => c.day_part === part);
+            const items = cards.filter((c) => !c.all_day && c.day_part === part);
+            const famItems = fam.filter((c) => !c.all_day && c.day_part === part);
             return (
               <section key={part} className="day-part">
                 <h3><span>{DAY_PART_LABEL[part].icon}</span>{DAY_PART_LABEL[part].label}</h3>

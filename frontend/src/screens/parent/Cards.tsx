@@ -30,7 +30,7 @@ export function Cards({ kids }: { kids: Profile[] }) {
         <div className="box" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <h2>Kaarten voor {kid.name}</h2>
           <p className="muted" style={{ margin: 0, fontWeight: 600 }}>
-            {kid.role === 'kid' && <>Nieuwe kaarten komen op de stapel; {kid.name} sleept ze zelf naar een dag. Je kunt ook meteen een dag kiezen.</>}
+            {kid.role === 'kid' && <>Nieuwe kaarten komen bij Nog te plannen; {kid.name} sleept ze zelf naar een dag. Je kunt ook meteen een dag kiezen.</>}
             {kid.role === 'family' && <>Familie-evenementen: verjaardagen, vakantie, uitjes. Ze staan op ieders bord, alleen te bekijken.</>}
             {kid.role === 'parent' && <>Eigen agenda van {kid.name}, zichtbaar op het gezinsbord.</>}
           </p>
@@ -62,7 +62,7 @@ export function Cards({ kids }: { kids: Profile[] }) {
       {adding && (
         <div className="overlay" onClick={() => setAdding(false)}>
           <div className="panel" onClick={(e) => e.stopPropagation()}>
-            <CardForm profileId={kid.id} onSaved={(c) => { setAdding(false); setMsg(`"${c.title}" staat ${c.planned_date ? 'op het bord' : 'op de stapel'} van ${kid.name}.`); }} onCancel={() => setAdding(false)} />
+            <CardForm profileId={kid.id} onSaved={(c) => { setAdding(false); setMsg(`"${c.title}" staat ${c.planned_date ? 'op het bord' : 'bij Nog te plannen'} van ${kid.name}.`); }} onCancel={() => setAdding(false)} />
           </div>
         </div>
       )}
@@ -112,7 +112,7 @@ function RecurrenceForm({ profileId, initial, onDone }: { profileId: number; ini
       <div className="segmented">{DAY_PARTS.map((p) => <button type="button" key={p} className={dayPart === p ? 'on' : ''} onClick={() => setDayPart(p)}>{DAY_PART_LABEL[p].icon} {DAY_PART_LABEL[p].label}</button>)}</div>
       <label>Hoe laat (optioneel)</label>
       <TimePicker value={time} onChange={setTime} />
-      <label>Punten<input type="number" min={0} value={points} onChange={(e) => setPoints(Number(e.target.value))} /></label>
+      <label>Sterren<input type="number" min={0} value={points} onChange={(e) => setPoints(Number(e.target.value))} /></label>
       <label style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> Actief</label>
       {error && <div className="error">{error}</div>}
       <div style={{ display: 'flex', gap: 10 }}>

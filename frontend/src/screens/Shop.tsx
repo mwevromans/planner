@@ -12,6 +12,7 @@ export function Shop({ kidId }: { kidId: number }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [wallet, setWallet] = useState<{ balance: number; available: number; goal: Goal | null; items: Redemption[] } | null>(null);
+  const [asking, setAsking] = useState<Reward | null>(null);
   const [toast, showToast] = useToast();
 
   const load = useCallback(async () => {
@@ -22,8 +23,15 @@ export function Shop({ kidId }: { kidId: number }) {
   useEffect(() => { api.profiles().then((ps) => setProfile(ps.find((p) => p.id === kidId) ?? null)); }, [kidId]);
 
   async function pick(r: Reward) {
+    setAsking(null);
     try { await api.requestRedemption(r.id); showToast('Aangevraagd! Papa of mama kijkt ernaar 👀'); load(); }
     catch (e) { showToast(e instanceof Error ? e.message : 'Er ging iets mis'); }
+  }
+
+  async function cancel(id: number) {
+    try { await api.cancelRedemption(id); showToast('Je sterren zijn weer vrij'); }
+    catch (e) { showToast(e instanceof Error ? e.message : 'Er ging iets mis'); }
+    load();
   }
 
   async function aim(rewardId: number | null) {
@@ -54,7 +62,7 @@ export function Shop({ kidId }: { kidId: number }) {
             <span className="title">{r.title}</span>
             <span className="cost">⭐ {r.cost}</span>
             {wallet.available < r.cost && <span className="left">nog {r.cost - wallet.available} ⭐ sparen</span>}
-            {me.role === 'kid' && <button className="btn btn-primary btn-small" disabled={wallet.available < r.cost} onClick={() => pick(r)}>Kies</button>}
+            {me.role === 'kid' && <button className="btn btn-primary btn-small" disabled={wallet.available < r.cost} onClick={() => setAsking(r)}>Kies</button>}
             {me.role === 'kid' && <button className={`btn aim ${wallet.goal?.rewardId === r.id ? 'on' : ''}`} aria-pressed={wallet.goal?.rewardId === r.id} onClick={() => aim(wallet.goal?.rewardId === r.id ? null : r.id)}>🎯 {wallet.goal?.rewardId === r.id ? 'Mijn doel' : 'Hiervoor sparen'}</button>}
           </div>
         ))}
@@ -68,9 +76,24 @@ export function Shop({ kidId }: { kidId: number }) {
               <div key={i.id} className="list-item">
                 <span className="icon">{i.icon}</span>
                 <span className="body"><div className="title">{i.title}</div><div className="sub">⭐ {i.cost}</div></span>
+                {i.status === 'wacht' && me.role === 'kid' && <button className="btn btn-small" onClick={() => cancel(i.id)}>Toch niet</button>}
                 <span className={`pill ${i.status}`}>{i.status === 'wacht' ? '⏳ wacht' : i.status === 'gekregen' ? '✓ gekregen' : '✗ nee'}</span>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+      {asking && (
+        <div className="overlay" onClick={() => setAsking(null)}>
+          <div className="panel" onClick={(e) => e.stopPropagation()}>
+            <div className="panel-head">
+              <span className="icon" style={{ background: '#fde68a' }}>{asking.icon}</span>
+              <div><h2>{asking.title}?</h2><div className="muted">Kost ⭐ {asking.cost}. Je houdt ⭐ {wallet.available - asking.cost} over.</div></div>
+            </div>
+            <div className="actions">
+              <button className="btn" onClick={() => setAsking(null)}>Toch niet</button>
+              <button className="btn btn-primary" onClick={() => pick(asking)}>Ja, graag! 🎉</button>
+            </div>
           </div>
         </div>
       )}

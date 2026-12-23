@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api, ApiError } from '../api';
 import { longDate } from '../dates';
-import { DAY_PART_LABEL, type Card, type Profile } from '../types';
+import { partLabel, type Card, type Profile } from '../types';
 import { asMember } from '../wall';
 import { Avatar } from './Avatar';
 import { cardStatus } from './Card';
@@ -37,13 +37,13 @@ export function WallPanel({ card, profile, onClose, onChanged }: { card: Card; p
           <span className="icon" style={{ background: card.color }}>{card.icon}</span>
           <div style={{ flex: 1 }}>
             <h2>{card.title}</h2>
-            {card.planned_date && card.day_part && <div className="muted">{longDate(card.planned_date)} · {DAY_PART_LABEL[card.day_part].label}{card.time ? ` · ${card.time}` : ''}</div>}
+            {card.planned_date && card.day_part && <div className="muted">{longDate(card.planned_date)} · {partLabel(card)}{card.time ? ` · ${card.time}` : ''}</div>}
           </div>
           <Avatar profile={profile} size={56} />
         </div>
         {card.notes && <p style={{ whiteSpace: 'pre-wrap', fontWeight: 600 }}>{card.notes}</p>}
         {status === 'done' && <div className="status good">✓ Klaar</div>}
-        {status === 'wait' && <div className="status wait">⏳ Klaar! Papa of mama kijkt nog even na voor de {card.points} punten.</div>}
+        {status === 'wait' && <div className="status wait">⏳ Klaar! Papa of mama kijkt nog even na voor de {card.points} sterren.</div>}
         {askPin ? (
           <>
             <p className="muted" style={{ textAlign: 'center' }}>Pincode van {profile.name}</p>

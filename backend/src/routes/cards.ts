@@ -26,7 +26,7 @@ export function cardRoutes(db: Db) {
     if (isExternal(req)) {
       const stars = z.object({ points: z.number().int().min(0).max(1000), scope: z.enum(['title', 'once']) }).strict().safeParse(req.body);
       if (stars.success) {
-        if (!isParent(user(req))) throw new PlannerError(403, 'Alleen een ouder mag punten geven');
+        if (!isParent(user(req))) throw new PlannerError(403, 'Alleen een ouder mag sterren geven');
         return res.json(setExternalPoints(db, rawId(req), stars.data.points, stars.data.scope));
       }
       const body = z.object({ icon: z.string().min(1).max(8) }).strict().safeParse(req.body);

@@ -54,7 +54,7 @@ function RewardForm({ initial, onDone }: { initial?: Reward; onDone: () => void 
       <div className="panel-head"><span className="icon" style={{ background: '#fde68a' }}>{icon}</span><h2>{initial ? 'Beloning aanpassen' : 'Nieuwe beloning'}</h2></div>
       <label>Wat<input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Bijv. samen pannenkoeken bakken" autoFocus /></label>
       <label>Icoontje</label><IconPicker value={icon} onChange={setIcon} />
-      <label>Prijs in punten<input type="number" min={1} value={cost} onChange={(e) => setCost(Number(e.target.value))} /></label>
+      <label>Prijs in sterren<input type="number" min={1} value={cost} onChange={(e) => setCost(Number(e.target.value))} /></label>
       <label style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} /> Actief</label>
       {error && <div className="error">{error}</div>}
       <div style={{ display: 'flex', gap: 10 }}>

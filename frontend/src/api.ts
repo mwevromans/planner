@@ -58,6 +58,7 @@ export const api = {
   redemptions: (profileId: number) => call<{ balance: number; reserved: number; available: number; goal: Goal | null; items: Redemption[] }>('GET', `/redemptions?profileId=${profileId}`),
   setGoal: (kidId: number, rewardId: number | null) => call<{ goal: Goal | null }>('PUT', `/kids/${kidId}/goal`, { rewardId }),
   requestRedemption: (rewardId: number) => call<Redemption>('POST', '/redemptions', { rewardId }),
+  cancelRedemption: (id: number) => call<void>('DELETE', `/redemptions/${id}`),
   approveRedemption: (id: number) => call<Redemption>('POST', `/redemptions/${id}/approve`),
   denyRedemption: (id: number) => call<Redemption>('POST', `/redemptions/${id}/deny`),
   approvals: () => call<Approvals>('GET', '/approvals'),

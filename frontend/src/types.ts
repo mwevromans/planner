@@ -38,8 +38,15 @@ export interface Card {
   approved_at: string | null;
   /** Alleen-lezen kaart uit een gekoppelde agenda. */
   source?: 'apple';
+  /** Agenda-afspraak zonder tijd op deze dag. */
+  all_day?: boolean;
   /** Alleen op Gezin-kaarten: titel is verborgen op de borden van de kinderen. */
   kids_hidden?: boolean;
+}
+
+/** Wanneer op de dag: dagdeel, of 'Hele dag'. */
+export function partLabel(card: Card): string {
+  return card.all_day ? 'Hele dag' : card.day_part ? DAY_PART_LABEL[card.day_part].label : '';
 }
 
 export interface Recurrence {

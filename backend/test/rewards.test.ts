@@ -69,4 +69,19 @@ describe('winkeltje', () => {
     expect((await papa.del('/api/rewards/2')).status).toBe(204);
     expect((await papa.get('/api/rewards')).body.find((r: any) => r.id === 2)).toBeUndefined();
   });
+
+  it('kind trekt een aanvraag in: sterren weer vrij; niet voor een ander en niet na afhandelen', async () => {
+    db.prepare("insert into cards(profile_id,title,icon,color,points,created_by,done_at,approved_at) values (1,'x','📚','#fff',60,3,'2026-01-01','2026-01-01')").run();
+    const liz = as(app, await loginAs(app, 'Liz'));
+    const vrij = async () => (await sepp.get('/api/redemptions?profileId=1')).body.available;
+    const voor = await vrij();
+    const id = (await sepp.post('/api/redemptions', { rewardId: 2 })).body.id;
+    expect(await vrij()).toBe(voor - 30);
+    expect((await liz.del(`/api/redemptions/${id}`)).status).toBe(403);
+    expect((await sepp.del(`/api/redemptions/${id}`)).status).toBe(204);
+    expect(await vrij()).toBe(voor);
+    const id2 = (await sepp.post('/api/redemptions', { rewardId: 2 })).body.id;
+    await papa.post(`/api/redemptions/${id2}/approve`);
+    expect((await sepp.del(`/api/redemptions/${id2}`)).status).toBe(409);
+  });
 });

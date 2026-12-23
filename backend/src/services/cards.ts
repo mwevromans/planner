@@ -49,7 +49,7 @@ function checkPlanning(plannedDate: string | null | undefined, dayPart: string |
 
 export function createCard(db: Db, user: Profile, input: CardInput): Card {
   if (!isParent(user) && input.profileId !== user.id) throw new PlannerError(403, 'Dat is niet jouw bord');
-  if (!isParent(user) && input.points > 0) throw new PlannerError(403, 'Alleen een ouder mag punten geven');
+  if (!isParent(user) && input.points > 0) throw new PlannerError(403, 'Alleen een ouder mag sterren geven');
   checkPlanning(input.plannedDate, input.dayPart);
   const r = db
     .prepare(
@@ -71,7 +71,7 @@ export function updateCard(db: Db, user: Profile, id: number, patch: CardPatch):
   if (!canMove(user, card)) throw new PlannerError(403, 'Dat is niet jouw kaart');
   const touchesContent = CONTENT_KEYS.some((k) => k in patch);
   if (touchesContent && !canEditContent(user, card)) throw new PlannerError(403, 'Deze kaart is van papa of mama');
-  if (!isParent(user) && patch.points !== undefined && patch.points > 0) throw new PlannerError(403, 'Alleen een ouder mag punten geven');
+  if (!isParent(user) && patch.points !== undefined && patch.points > 0) throw new PlannerError(403, 'Alleen een ouder mag sterren geven');
 
   const next = {
     title: patch.title ?? card.title,

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { useSession } from '../session';
 import { api } from '../api';
 import { go } from '../App';
+import { AllDayRow, allDaySpans } from '../components/AllDay';
 import { CardGhost, CardView } from '../components/Card';
 import { CardPanel } from '../components/CardPanel';
 import { CardForm } from '../components/CardForm';
@@ -14,20 +15,8 @@ import { Header } from '../components/Header';
 import { Stack } from '../components/Stack';
 import { useToast } from '../components/Toast';
 import { addDays, DOW, dom, longDate, today, weekLabel, weekStart } from '../dates';
+import { usePhone } from '../phone';
 import { DAY_PARTS, DAY_PART_LABEL, type Card, type DayChore, type DayPart, type Profile, type WeekView } from '../types';
-
-const PHONE = window.matchMedia('(max-width: 600px)');
-
-/** Op een telefoon passen geen zeven kolommen: daar tonen we één dag tegelijk. */
-function usePhone(): boolean {
-  const [phone, setPhone] = useState(PHONE.matches);
-  useEffect(() => {
-    const on = () => setPhone(PHONE.matches);
-    PHONE.addEventListener('change', on);
-    return () => PHONE.removeEventListener('change', on);
-  }, []);
-  return phone;
-}
 
 function Cell({ date, part, cards, family, onTap, isToday, isPast, crowdedAt }: { date: string; part: DayPart; cards: Card[]; family: Card[]; onTap: (c: Card) => void; isToday: boolean; isPast: boolean; crowdedAt: number }) {
   const { setNodeRef, isOver } = useDroppable({ id: `cell:${date}|${part}` });
@@ -36,7 +25,8 @@ function Cell({ date, part, cards, family, onTap, isToday, isPast, crowdedAt }: 
   return (
     <div ref={setNodeRef} className={`cell ${isToday ? 'today' : ''} ${isPast ? 'past' : ''} ${isOver ? 'over' : ''} ${crowded ? 'crowded' : ''}`}>
       {family.map((c) => <CardView key={`f${c.id}`} card={c} onTap={onTap} draggable={false} family />)}
-      {cards.map((c) => <CardView key={c.id} card={c} onTap={onTap} />)}
+      {/* Op tijd ingepland: dan is de deadline alleen maar extra tekst. */}
+      {cards.map((c) => <CardView key={c.id} card={c} onTap={onTap} showDeadline={!!c.deadline && (date > c.deadline || c.deadline < today())} />)}
     </div>
   );
 }
@@ -78,7 +68,7 @@ export function WeekBoard({ kidId }: { kidId: number }) {
 
   const group = (cards: Card[] | undefined) => {
     const m = new Map<string, Card[]>();
-    cards?.forEach((c) => {
+    cards?.filter((c) => !c.all_day).forEach((c) => {
       const k = `${c.planned_date}|${c.day_part}`;
       m.set(k, [...(m.get(k) ?? []), c]);
     });
@@ -90,6 +80,9 @@ export function WeekBoard({ kidId }: { kidId: number }) {
   const isFamilyCard = (c: Card) => !!week?.family.some((f) => f.id === c.id);
 
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(start, i)), [start]);
+
+  const allDay = useMemo(() => [...(week?.family ?? []), ...(week?.cards ?? [])].filter((c) => c.all_day), [week]);
+  const spans = useMemo(() => allDaySpans(allDay, days), [allDay, days]);
 
   function onDragStart(e: DragStartEvent) { setDragging((e.active.data.current as { card: Card }).card); }
 
@@ -143,11 +136,11 @@ export function WeekBoard({ kidId }: { kidId: number }) {
       <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
         <div className="board-wrap">
           {phone ? (
-            <PhoneDay days={days} day={day} today={t} byCell={byCell} familyByCell={familyByCell} onTap={setOpen}
+            <PhoneDay days={days} day={day} today={t} byCell={byCell} familyByCell={familyByCell} allDay={allDay} onTap={setOpen}
               onDay={(d) => { setDay(d); setStart(weekStart(d)); }}>{strip}</PhoneDay>
           ) : (
           <div className="board-scroll">
-            <div className="board">
+            <div className={`board ${spans.length > 0 ? 'has-allday' : ''}`}>
               <div className="corner day-head" />
               {days.map((d, i) => (
                 <div key={d} className={`day-head ${d === t ? 'today' : ''}`}>
@@ -157,6 +150,7 @@ export function WeekBoard({ kidId }: { kidId: number }) {
                   </button>
                 </div>
               ))}
+              <AllDayRow spans={spans} days={7} onTap={setOpen} />
               {DAY_PARTS.map((part) => (
                 <DayPartRow key={part} part={part} days={days} byCell={byCell} familyByCell={familyByCell} today={t} onTap={setOpen} crowdedAt={profile.density === 'simple' ? 2 : 3} />
               ))}
@@ -181,8 +175,10 @@ export function WeekBoard({ kidId }: { kidId: number }) {
   );
 }
 
-function PhoneDay({ days, day, today, byCell, familyByCell, onTap, onDay, children }: { days: string[]; day: string; today: string; byCell: Map<string, Card[]>; familyByCell: Map<string, Card[]>; onTap: (c: Card) => void; onDay: (d: string) => void; children: ReactNode }) {
-  const filled = (d: string) => DAY_PARTS.some((p) => byCell.has(`${d}|${p}`) || familyByCell.has(`${d}|${p}`));
+function PhoneDay({ days, day, today, byCell, familyByCell, allDay, onTap, onDay, children }: { days: string[]; day: string; today: string; byCell: Map<string, Card[]>; familyByCell: Map<string, Card[]>; allDay: Card[]; onTap: (c: Card) => void; onDay: (d: string) => void; children: ReactNode }) {
+  // Een lange vakantie zou elke dag een stip geven; alleen losse hele dagen tellen mee.
+  const single = allDaySpans(allDay, days).filter((s) => s.len === 1).map((s) => days[s.from]);
+  const filled = (d: string) => single.includes(d) || DAY_PARTS.some((p) => byCell.has(`${d}|${p}`) || familyByCell.has(`${d}|${p}`));
   return (
     <>
       <div className="phone-days">
@@ -202,6 +198,7 @@ function PhoneDay({ days, day, today, byCell, familyByCell, onTap, onDay, childr
       </div>
       {children}
       <div className="phone-day">
+        <AllDayRow spans={allDaySpans(allDay, [day])} days={1} onTap={onTap} />
         {DAY_PARTS.map((part) => (
           <DayPartRow key={part} part={part} days={[day]} byCell={byCell} familyByCell={familyByCell} today={today} onTap={onTap} crowdedAt={Infinity} />
         ))}

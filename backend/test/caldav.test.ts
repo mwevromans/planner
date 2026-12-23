@@ -188,6 +188,7 @@ describe('geïmporteerde afspraken: kleur, icoon, afvinken', () => {
     expect(cards.every((c) => c.color === '#7dd3fc')).toBe(true); // Sepp is blauw
     expect(cards.find((c) => c.title === 'Voetbaltraining').icon).toBe('⚽');
     expect(cards.find((c) => c.title === 'Iets onbekends').icon).toBe('📅');
+    expect(cards.map((c) => c.all_day)).toEqual([false, true, false]); // alleen zonder tijd
     const first = cards.find((c) => c.title === 'Voetbaltraining');
     // icoon aanpassen geldt voor alle Voetbaltraining-kaarten
     expect((await sepp.patch(`/api/cards/${first.id}`, { icon: '🥅' })).body.icon).toBe('🥅');

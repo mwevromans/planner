@@ -30,7 +30,6 @@ export function CardView({ card, onTap, draggable = true, big = false, showDeadl
       onKeyDown={(e) => { if (e.key === 'Enter') onTap?.(card); }}
     >
       <CardInner card={card} showDeadline={showDeadline} />
-      {family && <span className="badge family">🏠</span>}
       {card.source && !family && <span className="badge external" title="Uit de Apple-agenda"></span>}
     </div>
   );

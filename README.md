@@ -150,6 +150,7 @@ token voor `Authorization: Bearer`. (O) = alleen ouders.
 | `GET /kids/:id/week?start=maandag` | weekbord: geplande kaarten, stapel, saldo, streak |
 | `POST /cards`, `PATCH /cards/:id`, `DELETE /cards/:id` | kaart maken, verplaatsen, bewerken |
 | `POST /cards/:id/done` `/undone` | afvinken |
+| `DELETE /redemptions/:id` | kind trekt een inwisselaanvraag in die nog wacht |
 | `POST /cards/:id/approve` `/reject` (O) | punten goedkeuren |
 | `GET/POST/PATCH/DELETE /recurrences` (O) | wekelijkse items |
 | `GET/POST/PATCH/DELETE /chores` (O) | klusjes beheren |
