@@ -1,7 +1,7 @@
 import {
   DndContext, DragOverlay, MouseSensor, TouchSensor, useDroppable, useSensor, useSensors, type DragEndEvent, type DragStartEvent,
 } from '@dnd-kit/core';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useSession } from '../session';
 import { api } from '../api';
 import { go } from '../App';
@@ -13,8 +13,21 @@ import { GoalBar } from '../components/GoalBar';
 import { Header } from '../components/Header';
 import { Stack } from '../components/Stack';
 import { useToast } from '../components/Toast';
-import { addDays, DOW, dom, today, weekLabel, weekStart } from '../dates';
+import { addDays, DOW, dom, longDate, today, weekLabel, weekStart } from '../dates';
 import { DAY_PARTS, DAY_PART_LABEL, type Card, type DayChore, type DayPart, type Profile, type WeekView } from '../types';
+
+const PHONE = window.matchMedia('(max-width: 600px)');
+
+/** Op een telefoon passen geen zeven kolommen: daar tonen we één dag tegelijk. */
+function usePhone(): boolean {
+  const [phone, setPhone] = useState(PHONE.matches);
+  useEffect(() => {
+    const on = () => setPhone(PHONE.matches);
+    PHONE.addEventListener('change', on);
+    return () => PHONE.removeEventListener('change', on);
+  }, []);
+  return phone;
+}
 
 function Cell({ date, part, cards, family, onTap, isToday, isPast, crowdedAt }: { date: string; part: DayPart; cards: Card[]; family: Card[]; onTap: (c: Card) => void; isToday: boolean; isPast: boolean; crowdedAt: number }) {
   const { setNodeRef, isOver } = useDroppable({ id: `cell:${date}|${part}` });
@@ -30,6 +43,8 @@ function Cell({ date, part, cards, family, onTap, isToday, isPast, crowdedAt }: 
 
 export function WeekBoard({ kidId }: { kidId: number }) {
   const [start, setStart] = useState(() => weekStart(today()));
+  const phone = usePhone();
+  const [day, setDay] = useState(today);
   const [week, setWeek] = useState<WeekView | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [open, setOpen] = useState<Card | null>(null);
@@ -103,26 +118,34 @@ export function WeekBoard({ kidId }: { kidId: number }) {
 
   if (!profile) return <div className="center muted">Laden…</div>;
 
+  const strip = isKid && start === weekStart(t) && (!phone || day === t) && (chores.length > 0 || week?.goal) && (
+    <div className="kid-strip">
+      {week?.goal && <button className="goal-btn" onClick={() => go(`/winkel/${kidId}`)}><GoalBar goal={week.goal} /></button>}
+      <ChoreList chores={chores} profile={profile} date={t} onChanged={() => { loadChores(); load(); }} />
+    </div>
+  );
+
   return (
-    <div className={`screen fit density-${profile.density}`}>
+    <div className={`screen fit density-${profile.density} ${phone ? 'phone-week' : ''}`}>
       <Header profile={profile} balance={week?.balance} streak={week?.streak} pending={week?.pending} onProfileChanged={setProfile}>
-        <div className="weeknav">
-          <button className="icon-btn" onClick={() => setStart(addDays(start, -7))} aria-label="Vorige week">‹</button>
-          <span className="label">{weekLabel(start)}</span>
-          <button className="icon-btn" onClick={() => setStart(addDays(start, 7))} aria-label="Volgende week">›</button>
-          {start !== weekStart(t) && <button className="btn btn-small" onClick={() => setStart(weekStart(t))}>Vandaag</button>}
-        </div>
+        {!phone && (
+          <div className="weeknav">
+            <button className="icon-btn" onClick={() => setStart(addDays(start, -7))} aria-label="Vorige week">‹</button>
+            <span className="label">{weekLabel(start)}</span>
+            <button className="icon-btn" onClick={() => setStart(addDays(start, 7))} aria-label="Volgende week">›</button>
+            {start !== weekStart(t) && <button className="btn btn-small" onClick={() => setStart(weekStart(t))}>Vandaag</button>}
+          </div>
+        )}
       </Header>
 
-      {isKid && start === weekStart(t) && (chores.length > 0 || week?.goal) && (
-        <div className="kid-strip">
-          {week?.goal && <button className="goal-btn" onClick={() => go(`/winkel/${kidId}`)}><GoalBar goal={week.goal} /></button>}
-          <ChoreList chores={chores} profile={profile} date={t} onChanged={() => { loadChores(); load(); }} />
-        </div>
-      )}
+      {!phone && strip}
 
       <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
         <div className="board-wrap">
+          {phone ? (
+            <PhoneDay days={days} day={day} today={t} byCell={byCell} familyByCell={familyByCell} onTap={setOpen}
+              onDay={(d) => { setDay(d); setStart(weekStart(d)); }}>{strip}</PhoneDay>
+          ) : (
           <div className="board-scroll">
             <div className="board">
               <div className="corner day-head" />
@@ -139,6 +162,7 @@ export function WeekBoard({ kidId }: { kidId: number }) {
               ))}
             </div>
           </div>
+          )}
           <Stack cards={week?.stack ?? []} onTap={setOpen} onAdd={() => setAdding(true)} />
         </div>
         <DragOverlay dropAnimation={null}>{dragging ? <CardGhost card={dragging} /> : null}</DragOverlay>
@@ -154,6 +178,35 @@ export function WeekBoard({ kidId }: { kidId: number }) {
       )}
       {toast}
     </div>
+  );
+}
+
+function PhoneDay({ days, day, today, byCell, familyByCell, onTap, onDay, children }: { days: string[]; day: string; today: string; byCell: Map<string, Card[]>; familyByCell: Map<string, Card[]>; onTap: (c: Card) => void; onDay: (d: string) => void; children: ReactNode }) {
+  const filled = (d: string) => DAY_PARTS.some((p) => byCell.has(`${d}|${p}`) || familyByCell.has(`${d}|${p}`));
+  return (
+    <>
+      <div className="phone-days">
+        <button className="step" onClick={() => onDay(addDays(day, -7))} aria-label="Vorige week">‹</button>
+        {days.map((d, i) => (
+          <button key={d} className={`${d === day ? 'on' : ''} ${d === today ? 'today' : ''}`} aria-pressed={d === day} aria-label={longDate(d)} onClick={() => onDay(d)}>
+            <span className="dow">{DOW[i]}</span>
+            <span className="dom">{dom(d)}</span>
+            <span className={`dot ${filled(d) ? 'filled' : ''}`} />
+          </button>
+        ))}
+        <button className="step" onClick={() => onDay(addDays(day, 7))} aria-label="Volgende week">›</button>
+      </div>
+      <div className="phone-title">
+        <h2>{day === today ? 'Vandaag · ' : ''}{longDate(day)}</h2>
+        {day !== today && <button className="btn btn-small" onClick={() => onDay(today)}>Vandaag</button>}
+      </div>
+      {children}
+      <div className="phone-day">
+        {DAY_PARTS.map((part) => (
+          <DayPartRow key={part} part={part} days={[day]} byCell={byCell} familyByCell={familyByCell} today={today} onTap={onTap} crowdedAt={Infinity} />
+        ))}
+      </div>
+    </>
   );
 }
 
