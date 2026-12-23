@@ -1,5 +1,5 @@
 import { getSession, setSession } from './session';
-import type { Approvals, Card, Chore, DayChore, DayPart, FamilyWeek, Overview, Profile, Recurrence, Redemption, Reward, TutorConversation, TutorMessage, TutorSettings, TutorStatus, WeekView } from './types';
+import type { Approvals, Card, Chore, DayChore, DayPart, FamilyWeek, Goal, Overview, Profile, Recurrence, Redemption, Reward, TutorConversation, TutorMessage, TutorSettings, TutorStatus, WeekView } from './types';
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }
@@ -55,7 +55,8 @@ export const api = {
   createReward: (r: Omit<Reward, 'id' | 'active'> & { active?: boolean }) => call<Reward>('POST', '/rewards', r),
   updateReward: (id: number, r: Partial<Omit<Reward, 'id' | 'active'>> & { active?: boolean }) => call<Reward>('PATCH', `/rewards/${id}`, r),
   deleteReward: (id: number) => call<void>('DELETE', `/rewards/${id}`),
-  redemptions: (profileId: number) => call<{ balance: number; reserved: number; available: number; items: Redemption[] }>('GET', `/redemptions?profileId=${profileId}`),
+  redemptions: (profileId: number) => call<{ balance: number; reserved: number; available: number; goal: Goal | null; items: Redemption[] }>('GET', `/redemptions?profileId=${profileId}`),
+  setGoal: (kidId: number, rewardId: number | null) => call<{ goal: Goal | null }>('PUT', `/kids/${kidId}/goal`, { rewardId }),
   requestRedemption: (rewardId: number) => call<Redemption>('POST', '/redemptions', { rewardId }),
   approveRedemption: (id: number) => call<Redemption>('POST', `/redemptions/${id}/approve`),
   denyRedemption: (id: number) => call<Redemption>('POST', `/redemptions/${id}/deny`),

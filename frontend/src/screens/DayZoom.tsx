@@ -33,7 +33,7 @@ export function DayZoom({ kidId, date }: { kidId: number; date: string }) {
 
   return (
     <div className={`screen density-${profile.density}`}>
-      <Header profile={profile} balance={week?.balance} streak={week?.streak} onProfileChanged={setProfile}>
+      <Header profile={profile} balance={week?.balance} streak={week?.streak} pending={week?.pending} onProfileChanged={setProfile}>
         <div className="weeknav">
           <button className="icon-btn" onClick={() => go(`/dag/${kidId}/${addDays(date, -1)}`)} aria-label="Vorige dag">‹</button>
           <span className="label" style={{ minWidth: 190 }}>{isToday ? 'Vandaag · ' : ''}{longDate(date)}</span>
@@ -55,7 +55,7 @@ export function DayZoom({ kidId, date }: { kidId: number; date: string }) {
               </section>
             );
           })}
-          {chores.length > 0 && <section className="day-part wide"><ChoreList chores={chores} profile={profile} date={date} onChanged={loadChores} /></section>}
+          {chores.length > 0 && <section className="day-part wide"><ChoreList chores={chores} profile={profile} date={date} onChanged={() => { loadChores(); load(); }} /></section>}
         </div>
       </DndContext>
       {open && <CardPanel card={open} onClose={() => setOpen(null)} onChanged={load} />}

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../src/db.js';
-import { addDays } from '../src/dates.js';
+import { addDays, today } from '../src/dates.js';
 import { streak } from '../src/services/points.js';
 import { appWith, as, loginAs, testDb } from './helpers.js';
 
@@ -60,9 +60,9 @@ describe('herhalingen en week', () => {
     expect((await sepp.get(`/api/kids/1/week?start=${far}`)).body.cards).toHaveLength(0);
   });
   it('stapel: ongeplande kaarten op deadline, zonder deadline achteraan', async () => {
-    await papa.post('/api/cards', { title: 'B', icon: '📚', color: '#fde68a', profileId: 1, deadline: '2026-09-20' });
+    await papa.post('/api/cards', { title: 'B', icon: '📚', color: '#fde68a', profileId: 1, deadline: addDays(today(), 2) });
     await papa.post('/api/cards', { title: 'C', icon: '📚', color: '#fde68a', profileId: 1 });
-    await papa.post('/api/cards', { title: 'A', icon: '📚', color: '#fde68a', profileId: 1, deadline: '2026-09-10' });
+    await papa.post('/api/cards', { title: 'A', icon: '📚', color: '#fde68a', profileId: 1, deadline: addDays(today(), 1) });
     const w = await sepp.get(`/api/kids/1/week?start=${WEEK}`);
     expect(w.body.stack.map((c: any) => c.title)).toEqual(['A', 'B', 'C']);
     expect(w.body.cards).toHaveLength(0);

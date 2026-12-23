@@ -4,13 +4,14 @@ import { go } from '../App';
 import { Header } from '../components/Header';
 import { useToast } from '../components/Toast';
 import { useSession } from '../session';
-import type { Profile, Redemption, Reward } from '../types';
+import { GoalBar } from '../components/GoalBar';
+import type { Goal, Profile, Redemption, Reward } from '../types';
 
 export function Shop({ kidId }: { kidId: number }) {
   const me = useSession()!.profile;
   const [profile, setProfile] = useState<Profile | null>(null);
   const [rewards, setRewards] = useState<Reward[]>([]);
-  const [wallet, setWallet] = useState<{ balance: number; available: number; items: Redemption[] } | null>(null);
+  const [wallet, setWallet] = useState<{ balance: number; available: number; goal: Goal | null; items: Redemption[] } | null>(null);
   const [toast, showToast] = useToast();
 
   const load = useCallback(async () => {
@@ -22,6 +23,11 @@ export function Shop({ kidId }: { kidId: number }) {
 
   async function pick(r: Reward) {
     try { await api.requestRedemption(r.id); showToast('Aangevraagd! Papa of mama kijkt ernaar 👀'); load(); }
+    catch (e) { showToast(e instanceof Error ? e.message : 'Er ging iets mis'); }
+  }
+
+  async function aim(rewardId: number | null) {
+    try { await api.setGoal(kidId, rewardId); load(); }
     catch (e) { showToast(e instanceof Error ? e.message : 'Er ging iets mis'); }
   }
 
@@ -39,6 +45,7 @@ export function Shop({ kidId }: { kidId: number }) {
         <p className="muted" style={{ margin: 0, fontWeight: 700 }}>
           Je hebt ⭐ {wallet.balance}{wallet.available !== wallet.balance ? ` (nog ${wallet.available} vrij te besteden)` : ''}.
         </p>
+        {wallet.goal && <div className="box"><strong>🎯 Hier spaar je voor</strong><GoalBar goal={wallet.goal} /></div>}
       </div>
       <div className="shop-grid">
         {rewards.map((r) => (
@@ -46,7 +53,9 @@ export function Shop({ kidId }: { kidId: number }) {
             <span className="icon">{r.icon}</span>
             <span className="title">{r.title}</span>
             <span className="cost">⭐ {r.cost}</span>
+            {wallet.available < r.cost && <span className="left">nog {r.cost - wallet.available} ⭐ sparen</span>}
             {me.role === 'kid' && <button className="btn btn-primary btn-small" disabled={wallet.available < r.cost} onClick={() => pick(r)}>Kies</button>}
+            {me.role === 'kid' && <button className={`btn aim ${wallet.goal?.rewardId === r.id ? 'on' : ''}`} aria-pressed={wallet.goal?.rewardId === r.id} onClick={() => aim(wallet.goal?.rewardId === r.id ? null : r.id)}>🎯 {wallet.goal?.rewardId === r.id ? 'Mijn doel' : 'Hiervoor sparen'}</button>}
           </div>
         ))}
         {rewards.length === 0 && <div className="muted">Nog geen beloningen. Vraag papa of mama!</div>}

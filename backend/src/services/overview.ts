@@ -1,12 +1,13 @@
 import type { Db } from '../db.js';
-import { addDays, weekStart } from '../dates.js';
+import { addDays, today as todayDate, weekStart } from '../dates.js';
 import type { Card } from '../types.js';
 import { publicProfile } from '../auth.js';
 import { choresForDay } from './chores.js';
-import { balance, streak } from './points.js';
+import { goalFor } from './goals.js';
+import { balance, pendingPoints, streak } from './points.js';
 import { getProfile, listProfiles } from './profiles.js';
 import { materializeWeek } from './recurrences.js';
-import { cardsForRange, stackFor } from './week.js';
+import { cardsForRange, stackFor, todoFor } from './week.js';
 
 const ROLE_ORDER = { family: 0, kid: 1, parent: 2 } as const;
 
@@ -24,7 +25,10 @@ export function overview(db: Db, date: string) {
         profile: publicProfile(p),
         cards: cardsForRange(db, p.id, date, addDays(date, 1)),
         chores: p.role === 'kid' ? choresForDay(db, p.id, date) : [],
+        todo: p.role === 'kid' && date === todayDate() ? todoFor(db, p.id) : [],
         balance: p.role === 'kid' ? balance(db, p.id) : null,
+        pending: p.role === 'kid' ? pendingPoints(db, p.id) : 0,
+        goal: p.role === 'kid' ? goalFor(db, p.id) : null,
         streak: p.role === 'kid' ? streak(db, p.id, date) : null,
       };
     }),

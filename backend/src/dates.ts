@@ -12,6 +12,11 @@ export function today(): string {
   return todayFmt.format(new Date());
 }
 
+/** Kalenderdag van een tijdstip, in de tijdzone van het gezin. */
+export function localDate(iso: string): string {
+  return todayFmt.format(new Date(iso));
+}
+
 export function addDays(date: string, n: number): string {
   const d = new Date(date + 'T00:00:00Z');
   d.setUTCDate(d.getUTCDate() + n);

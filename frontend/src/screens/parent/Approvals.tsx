@@ -1,11 +1,14 @@
+import { useState } from 'react';
 import { api } from '../../api';
+import { CardForm } from '../../components/CardForm';
 import { celebrate } from '../../components/CardPanel';
 import { shortDate } from '../../dates';
-import type { Approvals as ApprovalsData } from '../../types';
+import type { Approvals as ApprovalsData, Card } from '../../types';
 
 export function Approvals({ data, onChanged }: { data: ApprovalsData; onChanged: () => void }) {
+  const [replan, setReplan] = useState<Card | null>(null);
   const run = async (fn: () => Promise<unknown>, party = false) => { await fn(); if (party) celebrate(); onChanged(); };
-  const empty = data.cards.length === 0 && data.external.length === 0 && data.redemptions.length === 0 && data.tutor.length === 0;
+  const empty = data.expired.length === 0 && data.cards.length === 0 && data.external.length === 0 && data.redemptions.length === 0 && data.tutor.length === 0;
   return (
     <div className="section">
       {empty && <div className="box muted" style={{ fontWeight: 700 }}>Niets te keuren. Alles is bij 🎈</div>}
@@ -34,6 +37,27 @@ export function Approvals({ data, onChanged }: { data: ApprovalsData; onChanged:
           </div>
         ))}
       </div>
+      {data.expired.length > 0 && <><h2>Verlopen</h2><p className="muted" style={{ margin: 0, fontWeight: 600 }}>Al meer dan een week te laat. De kinderen zien deze niet meer.</p></>}
+      <div className="list" style={{ padding: 0 }}>
+        {data.expired.map((c) => (
+          <div key={`v${c.id}`} className="list-item">
+            <span className="icon">{c.icon}</span>
+            <span className="body">
+              <div className="title">{c.title}</div>
+              <div className="sub">{c.profile.avatar} {c.profile.name} · moest af vóór {shortDate(c.deadline!)}</div>
+            </span>
+            <button className="btn btn-small" onClick={() => setReplan({ ...c, deadline: null })}>📅 Opnieuw</button>
+            <button className="btn btn-bad btn-small" aria-label={`${c.title} weggooien`} onClick={() => { if (confirm(`"${c.title}" weggooien?`)) run(() => api.deleteCard(c.id)); }}>🗑️</button>
+          </div>
+        ))}
+      </div>
+      {replan && (
+        <div className="overlay" onClick={() => setReplan(null)}>
+          <div className="panel" onClick={(e) => e.stopPropagation()}>
+            <CardForm profileId={replan.profile_id} initial={replan} onSaved={() => { setReplan(null); onChanged(); }} onCancel={() => setReplan(null)} />
+          </div>
+        </div>
+      )}
       {data.tutor.length > 0 && <h2>Wil meer huiswerkhulp vandaag</h2>}
       <div className="list" style={{ padding: 0 }}>
         {data.tutor.map((t) => (

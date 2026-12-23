@@ -160,6 +160,10 @@ create table if not exists tutor_requests(
   decided_by integer
 );
 create index if not exists tutor_messages_conv on tutor_messages(conversation_id, id);
+create table if not exists goals(
+  profile_id integer primary key references profiles(id) on delete cascade,
+  reward_id integer not null references rewards(id) on delete cascade
+);
 create table if not exists redemptions(
   id integer primary key,
   profile_id integer not null references profiles(id) on delete cascade,
