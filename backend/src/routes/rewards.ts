@@ -3,6 +3,8 @@ import { z } from 'zod';
 import type { Db } from '../db.js';
 import { canAccess, requireAuth, requireParent, type AuthedRequest } from '../auth.js';
 import { PlannerError } from '../types.js';
+import { expiredCards } from '../services/week.js';
+import { goalFor, setGoal } from '../services/goals.js';
 import { pendingCards } from '../services/cards.js';
 import { pendingExternal } from '../services/caldav.js';
 import { pendingRequests } from '../services/tutor.js';
@@ -32,7 +34,13 @@ export function rewardRoutes(db: Db) {
     if (pid === undefined) return res.json({ items });
     const b = balance(db, pid);
     const rsv = reserved(db, pid);
-    res.json({ balance: b, reserved: rsv, available: b - rsv, items });
+    res.json({ balance: b, reserved: rsv, available: b - rsv, goal: goalFor(db, pid), items });
+  });
+  r.put('/kids/:id/goal', (req, res) => {
+    const kidId = idParam(req);
+    if (!canAccess(user(req), kidId)) throw new PlannerError(403, 'Dat is niet jouw winkeltje');
+    const { rewardId } = z.object({ rewardId: z.number().int().nullable() }).parse(req.body);
+    res.json({ goal: setGoal(db, kidId, rewardId) });
   });
   r.post('/redemptions', (req, res) => {
     const { rewardId } = z.object({ rewardId: z.number().int() }).parse(req.body);
@@ -46,6 +54,7 @@ export function rewardRoutes(db: Db) {
     const names = new Map(listProfiles(db).map((p) => [p.id, { name: p.name, avatar: p.avatar }]));
     res.json({
       cards: pendingCards(db).map((c) => ({ ...c, profile: names.get(c.profile_id) })),
+      expired: expiredCards(db).map((c) => ({ ...c, profile: names.get(c.profile_id) })),
       redemptions: pendingRedemptions(db).map((x) => ({ ...x, profile: names.get(x.profile_id) })),
       external: pendingExternal(db).map((x) => ({ ...x, profile: names.get(x.profile_id) })),
       tutor: pendingRequests(db).map((x) => ({ ...x, profile: names.get(x.profile_id) })),

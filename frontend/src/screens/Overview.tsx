@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import { Avatar } from '../components/Avatar';
 import { CardInner, cardStatus } from '../components/Card';
+import { GoalBar } from '../components/GoalBar';
 import { ChoreList } from '../components/ChoreList';
 import { WallPanel } from '../components/WallPanel';
 import { addDays, longDate, today } from '../dates';
@@ -42,11 +43,12 @@ export function Overview() {
               <Avatar profile={k.profile} size={56} />
               <span>{k.profile.name}</span>
               <span className="chips">
-                {k.balance !== null && <span className="chip">⭐ {k.balance}</span>}
+                {k.balance !== null && <span className="chip">⭐ {k.balance}{k.pending > 0 && <span className="pending">⏳ +{k.pending}</span>}</span>}
                 {k.streak !== null && k.streak > 0 && <span className="chip">🔥 {k.streak}</span>}
               </span>
             </div>
-            {k.cards.length === 0 && <div className="muted" style={{ fontWeight: 700 }}>Niets gepland {isToday ? 'vandaag' : 'deze dag'} 🎈</div>}
+            {k.goal && <GoalBar goal={k.goal} />}
+            {k.cards.length + k.todo.length + k.chores.length === 0 && <div className="muted" style={{ fontWeight: 700 }}>Niets gepland {isToday ? 'vandaag' : 'deze dag'} 🎈</div>}
             {DAY_PARTS.map((part) => {
               const items = k.cards.filter((c) => c.day_part === part);
               if (items.length === 0) return null;
@@ -64,6 +66,16 @@ export function Overview() {
                 </div>
               );
             })}
+            {k.todo.length > 0 && (
+              <div className="chores">
+                <div className="chores-head">📌 Nog te doen <span>{k.todo.filter((c) => c.done_at).length}/{k.todo.length}</span></div>
+                {k.todo.map((c) => (
+                  <div key={c.id} className={`card big tappable ${cardStatus(c) !== 'open' ? 'done' : ''}`} style={{ background: c.color }} role="button" onClick={() => setOpen({ card: c, profile: k.profile })}>
+                    <CardInner card={c} />
+                  </div>
+                ))}
+              </div>
+            )}
             <ChoreList chores={k.chores} profile={k.profile} date={data.date} onChanged={load} wall />
           </div>
         ))}

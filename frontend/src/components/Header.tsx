@@ -9,12 +9,14 @@ interface Props {
   profile: Profile;
   balance?: number;
   streak?: number;
+  /** Sterren die nog op goedkeuring wachten. */
+  pending?: number;
   children?: ReactNode;
   /** Wordt aangeroepen nadat de gebruiker het eigen profiel heeft aangepast. */
   onProfileChanged?: (p: Profile) => void;
 }
 
-export function Header({ profile, balance, streak, children, onProfileChanged }: Props) {
+export function Header({ profile, balance, streak, pending = 0, children, onProfileChanged }: Props) {
   const me = useSession()!.profile;
   const viewingOther = me.id !== profile.id;
   const [editing, setEditing] = useState(false);
@@ -26,7 +28,7 @@ export function Header({ profile, balance, streak, children, onProfileChanged }:
       </button>
       {editing && <MePanel profile={profile} onClose={() => setEditing(false)} onSaved={(p) => { setEditing(false); onProfileChanged?.(p); }} />}
       {balance !== undefined && profile.role === 'kid' && (
-        <button className="chip" onClick={() => go(`/winkel/${profile.id}`)} title="Winkeltje">⭐ {balance}</button>
+        <button className="chip" onClick={() => go(`/winkel/${profile.id}`)} title="Winkeltje">⭐ {balance}{pending > 0 && <span className="pending">⏳ +{pending}</span>}<span>🛍️ Winkel</span></button>
       )}
       {profile.role === 'kid' && !viewingOther && <button className="chip" onClick={() => go(`/hulp/${profile.id}`)} title="Huiswerkhulp">💬 Hulp</button>}
       {streak !== undefined && streak > 0 && profile.role === 'kid' && <span className="chip" title="Dagen op rij alles klaar">🔥 {streak}</span>}

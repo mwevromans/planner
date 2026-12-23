@@ -1,7 +1,8 @@
 import { familyProfileId, type Db } from '../db.js';
-import { addDays, today } from '../dates.js';
+import { addDays, localDate, today } from '../dates.js';
 import type { Card } from '../types.js';
-import { balance, streak } from './points.js';
+import { balance, pendingPoints, streak } from './points.js';
+import { goalFor, type Goal } from './goals.js';
 import { materializeWeek } from './recurrences.js';
 import { externalCards } from './caldav.js';
 
@@ -12,6 +13,9 @@ export interface WeekView {
   /** Familie-evenementen in deze week (alleen-lezen op een persoonlijk bord). */
   family: Card[];
   balance: number;
+  /** Sterren van afgevinkte taken die nog op een ouder wachten. */
+  pending: number;
+  goal: Goal | null;
   streak: number;
 }
 
@@ -46,10 +50,25 @@ function ownAndExternal(db: Db, profileId: number, from: string, toExclusive: st
     || (a.time ?? '').localeCompare(b.time ?? ''));
 }
 
+const EXPIRED_AFTER_DAYS = 7;
+/** Taak van een kind op de stapel die al langer dan een week te laat is; daar beslist een ouder over. */
+const EXPIRED = `done_at is null and deadline is not null and deadline < ? and profile_id in (select id from profiles where role='kid')`;
+const STACK = 'skipped=0 and planned_date is null and chore_id is null';
+const expiryLimit = () => addDays(today(), -EXPIRED_AFTER_DAYS);
+
 export function stackFor(db: Db, profileId: number): Card[] {
   return db
-    .prepare('select * from cards where profile_id=? and skipped=0 and planned_date is null and chore_id is null order by deadline is null, deadline, id')
-    .all(profileId) as unknown as Card[];
+    .prepare(`select * from cards where profile_id=? and ${STACK} and not (${EXPIRED}) order by deadline is null, deadline, id`)
+    .all(profileId, expiryLimit()) as unknown as Card[];
+}
+
+export function expiredCards(db: Db): Card[] {
+  return db.prepare(`select * from cards where ${STACK} and ${EXPIRED} order by deadline, id`).all(expiryLimit()) as unknown as Card[];
+}
+
+/** Voor het gezinsscherm: wat nog open ligt, plus wat vandaag is afgevinkt (om terug te kunnen draaien). */
+export function todoFor(db: Db, profileId: number): Card[] {
+  return stackFor(db, profileId).filter((c) => !c.done_at || localDate(c.done_at) === today());
 }
 
 export function getWeek(db: Db, profileId: number, weekStart: string): WeekView {
@@ -62,6 +81,8 @@ export function getWeek(db: Db, profileId: number, weekStart: string): WeekView 
     stack: stackFor(db, profileId),
     family: fam === profileId ? [] : cardsForRange(db, fam, weekStart, addDays(weekStart, 7)).filter((c) => !c.kids_hidden),
     balance: balance(db, profileId),
+    pending: pendingPoints(db, profileId),
+    goal: goalFor(db, profileId),
     streak: streak(db, profileId, today()),
   };
 }

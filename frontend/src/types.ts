@@ -67,9 +67,13 @@ export interface Redemption {
   title: string; icon: string; status: 'wacht' | 'gekregen' | 'nee';
 }
 
-export interface WeekView { weekStart: string; cards: Card[]; stack: Card[]; family: Card[]; balance: number; streak: number }
+export interface WeekView { weekStart: string; cards: Card[]; stack: Card[]; family: Card[]; balance: number; pending: number; goal: Goal | null; streak: number }
+/** Beloning waar een kind voor spaart. */
+export interface Goal { rewardId: number; title: string; icon: string; cost: number; saved: number }
 
 export interface Approvals {
+  /** Taken die al meer dan een week te laat zijn; niet meer zichtbaar voor het kind. */
+  expired: (Card & { profile: { name: string; avatar: string } })[];
   cards: (Card & { profile: { name: string; avatar: string } })[];
   redemptions: (Redemption & { profile: { name: string; avatar: string } })[];
   /** Afgevinkte agenda-afspraken met sterren. */
@@ -78,7 +82,7 @@ export interface Approvals {
   external: { doneId: number; profile_id: number; title: string; icon: string; date: string; points: number; profile: { name: string; avatar: string } }[];
 }
 
-export interface OverviewMember { profile: Profile; cards: Card[]; chores: DayChore[]; balance: number | null; streak: number | null }
+export interface OverviewMember { profile: Profile; cards: Card[]; chores: DayChore[]; todo: Card[]; pending: number; goal: Goal | null; balance: number | null; streak: number | null }
 export interface Overview { date: string; members: OverviewMember[] }
 export interface FamilyWeek { weekStart: string; members: { profile: Profile; cards: Card[] }[] }
 

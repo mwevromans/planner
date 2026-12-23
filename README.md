@@ -174,6 +174,13 @@ Per klusje kies je de weekdagen waarop het terugkomt; zonder weekdagen is het ee
 een ouder keurt de sterren goed bij Keuren. Afvinken kan voor vandaag en gisteren. Klusjes tellen
 niet mee voor de streak.
 
+## Nog te doen, verlopen en spaardoel
+
+Taken op de stapel staan op `#/overzicht` onder *Nog te doen*. Is een taak van een kind meer dan een
+week te laat, dan ziet het kind hem niet meer; een ouder gooit hem weg of plant hem opnieuw in bij
+Keuren → *Verlopen*. In het winkeltje kiest een kind een spaardoel (🎯); de voortgang staat op het
+eigen bord en op Vandaag. ⏳ achter het saldo zijn sterren die nog op goedkeuring wachten.
+
 ## Regels
 
 - Een kind ziet en beweegt alleen eigen kaarten. Kaarten van een ouder mag het

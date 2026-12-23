@@ -8,11 +8,13 @@ import { go } from '../App';
 import { CardGhost, CardView } from '../components/Card';
 import { CardPanel } from '../components/CardPanel';
 import { CardForm } from '../components/CardForm';
+import { ChoreList } from '../components/ChoreList';
+import { GoalBar } from '../components/GoalBar';
 import { Header } from '../components/Header';
 import { Stack } from '../components/Stack';
 import { useToast } from '../components/Toast';
 import { addDays, DOW, dom, today, weekLabel, weekStart } from '../dates';
-import { DAY_PARTS, DAY_PART_LABEL, type Card, type DayPart, type Profile, type WeekView } from '../types';
+import { DAY_PARTS, DAY_PART_LABEL, type Card, type DayChore, type DayPart, type Profile, type WeekView } from '../types';
 
 function Cell({ date, part, cards, family, onTap, isToday, isPast, crowdedAt }: { date: string; part: DayPart; cards: Card[]; family: Card[]; onTap: (c: Card) => void; isToday: boolean; isPast: boolean; crowdedAt: number }) {
   const { setNodeRef, isOver } = useDroppable({ id: `cell:${date}|${part}` });
@@ -33,6 +35,7 @@ export function WeekBoard({ kidId }: { kidId: number }) {
   const [open, setOpen] = useState<Card | null>(null);
   const [adding, setAdding] = useState(false);
   const [dragging, setDragging] = useState<Card | null>(null);
+  const [chores, setChores] = useState<DayChore[]>([]);
   const [toast, showToast] = useToast();
   const t = today();
 
@@ -41,6 +44,9 @@ export function WeekBoard({ kidId }: { kidId: number }) {
   }, [kidId, start, showToast]);
 
   useEffect(() => { load(); }, [load]);
+  const isKid = profile?.role === 'kid';
+  const loadChores = useCallback(() => { if (isKid) api.dayChores(kidId, t).then(setChores).catch(() => undefined); }, [isKid, kidId, t]);
+  useEffect(() => { loadChores(); }, [loadChores]);
   useEffect(() => { api.profiles().then((ps) => setProfile(ps.find((p) => p.id === kidId) ?? null)); }, [kidId]);
   useEffect(() => {
     // Als het paneel open staat, hou de kaart vers na herladen.
@@ -99,7 +105,7 @@ export function WeekBoard({ kidId }: { kidId: number }) {
 
   return (
     <div className={`screen fit density-${profile.density}`}>
-      <Header profile={profile} balance={week?.balance} streak={week?.streak} onProfileChanged={setProfile}>
+      <Header profile={profile} balance={week?.balance} streak={week?.streak} pending={week?.pending} onProfileChanged={setProfile}>
         <div className="weeknav">
           <button className="icon-btn" onClick={() => setStart(addDays(start, -7))} aria-label="Vorige week">‹</button>
           <span className="label">{weekLabel(start)}</span>
@@ -107,6 +113,13 @@ export function WeekBoard({ kidId }: { kidId: number }) {
           {start !== weekStart(t) && <button className="btn btn-small" onClick={() => setStart(weekStart(t))}>Vandaag</button>}
         </div>
       </Header>
+
+      {isKid && start === weekStart(t) && (chores.length > 0 || week?.goal) && (
+        <div className="kid-strip">
+          {week?.goal && <button className="goal-btn" onClick={() => go(`/winkel/${kidId}`)}><GoalBar goal={week.goal} /></button>}
+          <ChoreList chores={chores} profile={profile} date={t} onChanged={() => { loadChores(); load(); }} />
+        </div>
+      )}
 
       <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
         <div className="board-wrap">

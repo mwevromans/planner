@@ -1,5 +1,6 @@
 import type { Db } from '../db.js';
 import { addDays } from '../dates.js';
+import { pendingExternal } from './caldav.js';
 
 export function balance(db: Db, profileId: number): number {
   const earned = (db
@@ -12,6 +13,14 @@ export function balance(db: Db, profileId: number): number {
     .prepare('select coalesce(sum(cost),0) as s from redemptions where profile_id=? and approved_at is not null')
     .get(profileId) as { s: number }).s;
   return earned + earnedAgenda - spent;
+}
+
+/** Sterren van afgevinkte taken, klusjes en afspraken die nog op goedkeuring wachten. */
+export function pendingPoints(db: Db, profileId: number): number {
+  const cards = (db
+    .prepare('select coalesce(sum(points),0) as s from cards where profile_id=? and done_at is not null and approved_at is null and skipped=0')
+    .get(profileId) as { s: number }).s;
+  return cards + pendingExternal(db).filter((e) => e.profile_id === profileId).reduce((n, e) => n + e.points, 0);
 }
 
 /** Punten die in openstaande inwisselaanvragen vastzitten. */
